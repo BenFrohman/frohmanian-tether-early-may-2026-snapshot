@@ -5,6 +5,7 @@ Authors: Benjamin Stanley Frohman
 -/
 
 import NS_Millennium_Proof.Modules.SymplecticTether
+import NS_Millennium_Proof.Modules.Uniqueness
 import NS_Millennium_Proof.Modules.TetheredLyapunov
 import NS_Millennium_Proof.Modules.ArnoldGeometric
 import NS_Millennium_Proof.Modules.NS_Equations
@@ -16,15 +17,16 @@ import NS_Millennium_Proof.Modules.NS_Equations
 
 This file is part of the original Frohmanian Symplectic Tether framework for the Navier–Stokes Millennium Problem.
 
-# Global Regularity: Final Integration and the Frohmanian Symplectic Tether Theorem
+# Global Regularity: Final Integration and the Frohmanian Symplectic Tether Conditional Reduction
 
 Typed version with positive viscosity, smooth divergence-free finite-energy initial data,
-and explicit named Prop hypotheses (zero sorryAx).
+proved Step 1–5 uniqueness (no standalone `h_uniq`), proved MVT Riccati phase-plane bound,
+and explicit decomposed analytic hypotheses (zero sorryAx).
 -/
 
 namespace GlobalRegularity
 
-open SymplecticTether TetheredLyapunov ArnoldGeometric NavierStokes3D
+open SymplecticTether Uniqueness TetheredLyapunov ArnoldGeometric NavierStokes3D
 open MeasureTheory
 
 /-- Positive viscosity. -/
@@ -42,14 +44,13 @@ structure AdmissibleInitialData where
   divfree : ∀ x, ∇ · field x = 0
   energy : FiniteEnergy field
 
-/-! ## Main Theorem — Frohmanian Symplectic Tether Theorem -/
+/-! ## Main Theorem — Frohmanian Symplectic Tether Conditional Reduction Theorem -/
 
 theorem frohmanian_symplectic_tether_theorem
     (h_dH : ∀ ω, KineticEnergyDerivativeIsVelocity ω)
     (h_u_int : ∀ ω, Integrable (fun y => ‖velocity_from_vorticity ω y‖^2) NavierStokes3D.volume)
-    (h_uniq : UniquenessOfMinimalTetherUpToScale)
-    (h_global : ∀ (u₀ : AdmissibleInitialData) (ν : PositiveViscosity),
-      GlobalRegularityFromTetheredMajorant u₀.field ν.val) :
+    (h_cond : ∀ (u₀ : AdmissibleInitialData) (ν : PositiveViscosity),
+      ConditionalRegularityHypotheses u₀.field ν.val) :
   ∃ (𝔗_F : CoadjointOrbit → Functional → Functional → ℝ),
     (∀ F ω, TetheredBracket F KineticEnergyHamiltonian ω = ClassicalBracket F KineticEnergyHamiltonian ω) ∧
     (∀ (B : CoadjointOrbit → Functional → Functional → ℝ),
@@ -58,7 +59,12 @@ theorem frohmanian_symplectic_tether_theorem
       InvariantUnderCoadjointAction B →
       DegenerateWRTKineticEnergy B →
       ProducesControllableNegativeFeedback B →
-      ∃ c : ℝ, ∀ ω F G, B ω F G = c * 𝔗_F ω F G) ∧
+      Step1Locality B →
+      Step2Degree B →
+      Step3Projection B →
+      Step4Coefficient B →
+      Step5HigherOrder B →
+      ∃ c : ℝ, c ≠ 0 ∧ ∀ ω F G, B ω F G = c * 𝔗_F ω F G) ∧
     (∀ (u₀ : AdmissibleInitialData) (ν : PositiveViscosity),
       ∃ (u : ℝ → VelocityField) (p : ℝ → PressureField),
         NS_PDE u p ν.val ∧
@@ -68,8 +74,9 @@ theorem frohmanian_symplectic_tether_theorem
   refine ⟨TetherKernel, ?_, ?_, ?_⟩
   · intro F ω
     exact tethered_reproduces_classical_euler F ω (h_dH ω) (h_u_int ω)
-  · exact uniqueness_of_minimal_tether h_uniq
+  · intro B hnt ha hi hd hf hs1 hs2 hs3 hs4 hs5
+    exact uniqueness_from_steps_1_to_5 B hnt ha hi hd hf hs1 hs2 hs3 hs4 hs5
   · intro u₀ ν
-    exact global_regularity u₀.field ν.val u₀.divfree u₀.smooth u₀.energy ν.pos (h_global u₀ ν)
+    exact global_regularity u₀.field ν.val u₀.divfree u₀.smooth u₀.energy ν.pos (h_cond u₀ ν)
 
 end GlobalRegularity

@@ -16,7 +16,7 @@ import NS_Millennium_Proof.Modules.GlobalRegularity
 /-!
 # NS_Millennium_Proof
 
-Root entry module for the Frohmanian Symplectic Tether library.
+Root entry module for the Frohmanian Symplectic Tether conditional reduction library.
 -/
 
 export SymplecticTether (TetheredBracket TetherKernel)

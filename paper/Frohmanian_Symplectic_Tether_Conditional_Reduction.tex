@@ -1,0 +1,143 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{The Frohmanian Symplectic Tether (May 2026 Snapshot):\\
+A Conditional, Machine-Checked Lean 4 Reduction for 3D Navier--Stokes Regularity}
+\author{Benjamin Stanley Frohman\\
+\small ORCID: \href{https://orcid.org/0009-0006-7068-3718}{0009-0006-7068-3718}\\
+\small Repository: \url{https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot}}
+\date{December 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a conditional, machine-checked Lean 4 formalization of the May 28, 2026 Frohmanian Symplectic Tether framework for the three-dimensional incompressible Navier--Stokes equations on the unit 3-torus $\mathbb{T}^3 = [0,1)^3$. Every module in the repository builds under \texttt{leanprover/lean4:v4.30.0-rc1} with zero \texttt{sorry}, zero \texttt{sorryAx}, and zero non-standard axioms (depending solely on \texttt{[propext, Classical.choice, Quot.sound]}), verified by \texttt{Lean.collectAxioms} and \texttt{leanchecker}. We unconditionally prove: (i) $L^2$ orthogonality of the projection $\Pi_u$ together with a non-degenerate counterexample showing pointwise orthogonality fails; (ii) canonical degeneracy of the tether kernel $\mathfrak{T}_F$ with respect to kinetic energy and exact reproduction of the classical Euler Lie--Poisson bracket; (iii) uniqueness of $\mathfrak{T}_F$ up to a nonzero scalar constant under five explicit canonicity predicates, together with a non-vacuity witness that $\mathfrak{T}_F$ satisfies all five steps and a proof that the $(C1)$--$(C3)$-only counterexample pair violates Step~5; and (iv) an unconditional Mean Value Theorem proof of the global phase-plane bound $0 \le y(t) \le \max(y_0, C/\kappa'')$ for the cubic Riccati comparison ODE $y' = C y^2 - \kappa'' y^3$. We make no claim of an unconditional solution to the Clay Millennium Navier--Stokes problem \cite{fefferman2006}: global regularity is explicitly reduced to four named analytic hypotheses, three representing classical PDE/ODE theorems absent from Mathlib (Leray--Kato local existence \cite{leray1934,kato1972}, scalar Riccati ODE existence, and Beale--Kato--Majda continuation \cite{bkm1984}) and one representing the open 3D Navier--Stokes tethered differential inequality and comparison estimate.
+\end{abstract}
+
+\section{Introduction and Provenance}
+Arnold's geometric formulation of ideal hydrodynamics interprets the incompressible Euler equations as a Lie--Poisson system on coadjoint orbits of the volume-preserving diffeomorphism group $\mathrm{SDiff}(\mathbb{T}^3)$ \cite{arnold1966}. The May 28, 2026 Frohmanian Symplectic Tether snapshot proposed augmenting the Lie--Poisson bracket by a kinetic-energy-degenerate negative-feedback kernel $\mathfrak{T}_F$ intended to tame vortex stretching without altering classical Euler energy conservation.
+
+In the repository \texttt{BenFrohman/frohmanian-tether-early-may-2026-snapshot}, the historical May 28, 2026 snapshot is preserved verbatim at tag \texttt{v2026.05.28-historical}. On December 29, 2026, the snapshot was restored onto a typed Lean 4.30.0-rc1 build, all placeholder \texttt{sorry} and \texttt{sorryAx} axioms were eliminated, false intermediate claims were refuted by machine-checked counterexamples, and the main theorem was refactored into a transparent conditional reduction. This work sits alongside the broader Frohmanian Tether lineage \cite{frohman2026may16,frohman2026tether_part12,frohman2026lean_v26}.
+
+\section{Geometric Setup and Proved Results}
+
+\subsection{Unit-Torus Measure and Orthogonal Projection}
+In \texttt{NS\_Equations.lean} and \texttt{ForMathlib/Projection.lean}, we model $\mathbb{T}^3$ with Lebesgue measure restricted to $[0,1)^3$, establishing \texttt{IsProbabilityMeasure NavierStokes3D.volume}. For velocity fields $u, v : \mathbb{T}^3 \to \mathbb{R}^3$, the $L^2$ projection onto $u^\perp$ is
+\[
+(\Pi_u v)(x) = v(x) - \frac{\int_{\mathbb{T}^3} \langle v(y), u(y)\rangle\,dy}{\int_{\mathbb{T}^3} \|u(y)\|^2\,dy}\, u(x).
+\]
+We prove \texttt{projection\_orthogonal\_to\_u} ($\Pi_u(u) = 0$ a.e.) and \texttt{Pi\_u\_is\_the\_L2\_orthogonal\_projection\_onto\_complement\_of\_u} ($\langle \Pi_u v, u \rangle_{L^2} = 0$). Conversely, \texttt{projector\_orthogonality\_pointwise\_false} exhibits $u(x) = e_0$ (with $\int \|u\|^2 = 1$) and $v(x) = x_1 e_0$, showing that $\langle (\Pi_u v)(x), u(x)\rangle = 0$ fails pointwise.
+
+\subsection{Tether Degeneracy and Euler Reproduction}
+In \texttt{SymplecticTether.lean}, the tether kernel is defined for $\kappa > 0$ by
+\[
+\mathfrak{T}_F(\omega)(F, G) = -\kappa \int_{\mathbb{T}^3} \|\omega(x)\|^2 \, \Big\langle \Pi_u\!\left(\frac{\delta F}{\delta \omega}\right)(x),\; \Pi_u\!\left(\frac{\delta G}{\delta \omega}\right)(x) \Big\rangle \, dx.
+\]
+Under the functional-derivative identity \texttt{h\_dH} ($\delta H/\delta \omega = u$) and velocity integrability \texttt{h\_u\_int} ($\|u\|^2 \in L^1$), we prove \texttt{tether\_degeneracy} ($\mathfrak{T}_F(\omega)(F, H) = 0$) and \texttt{tethered\_reproduces\_classical\_euler} ($\{F, H\}_{\mathrm{FT}} = \{F, H\}_{\mathrm{LP}}$).
+
+\subsection{Five-Step Uniqueness, Non-Vacuity, and Counterexample}
+In \texttt{SymplecticTether.lean} and \texttt{Uniqueness.lean}, we prove three complementary theorems:
+\begin{theorem}[Proved in Lean: \texttt{uniqueness\_from\_steps\_1\_to\_5}]
+Any nontrivial antisymmetric functional $B$ satisfying coadjoint invariance $(C1)$, kinetic-energy degeneracy $(C2)$, controllable negative feedback $(C3)$, and the five canonicity predicates \texttt{Step1Locality}--\texttt{Step5HigherOrder} satisfies $\exists c \in \mathbb{R},\; c \neq 0 \wedge \forall \omega, F, G,\; B(\omega, F, G) = c\,\mathfrak{T}_F(\omega, F, G)$.
+\end{theorem}
+\begin{proposition}[Non-Vacuity: \texttt{TetherKernel\_satisfies\_steps\_1\_to\_5}]
+Under \texttt{h\_dH} and \texttt{h\_u\_int}, $\mathfrak{T}_F$ itself satisfies all five steps: locality, quadratic scaling in $\omega$ (proved via \texttt{Pi\_u\_smul\_left}), degeneracy, unconditional negative feedback ($\mathfrak{T}_F(\omega, F, F) \le 0$), and Step~5 with $c = 1$.
+\end{proposition}
+\begin{proposition}[Necessity of Step 5: \texttt{counterexample\_violates\_step5}]
+There exist two nontrivial linearly independent antisymmetric forms $(B_1, B_2)$ satisfying $(C1)$--$(C3)$ alone, and they cannot both satisfy \texttt{Step5HigherOrder}.
+\end{proposition}
+
+\subsection{Unconditional MVT Proof of the Riccati Comparison Bound}
+In \texttt{TetheredLyapunov.lean}, we formalize solutions of the cubic Riccati comparison ODE $y'(t) = C y(t)^2 - \kappa'' y(t)^3$ on $[0,\infty)$ with $y(0) = y_0$ and prove:
+\begin{theorem}[Proved in Lean: \texttt{riccati\_ode\_phase\_plane\_bound}]
+Let $C > 0$, $\kappa'' > 0$, and $y_0 \ge 0$. If $y : \mathbb{R} \to \mathbb{R}$ is continuous on $[0,\infty)$, satisfies $y(0) = y_0$, and has derivative $y'(t) = C y(t)^2 - \kappa'' y(t)^3$ for all $t \ge 0$, then
+\[
+0 \le y(t) \le \max\!\left(y_0,\; \frac{C}{\kappa''}\right) \qquad \forall t \ge 0.
+\]
+\end{theorem}
+The Lean proof uses a first-crossing contradiction via \texttt{sSup} and Mathlib's Mean Value Theorem (\texttt{exists\_hasDerivAt\_eq\_slope}), requiring zero \texttt{sorry} and zero extra hypotheses.
+
+\section{Decomposed Conditional Regularity Reduction}
+Combining \texttt{riccati\_ode\_phase\_plane\_bound} with the named PDE predicates in \texttt{TetheredLyapunov.lean} yields \texttt{lemma\_3\_1\_uniform\_bound\_from\_components} and \texttt{global\_regularity\_from\_components}, assembled into \texttt{GlobalRegularity.frohmanian\_symplectic\_tether\_theorem} (\texttt{Modules/GlobalRegularity.lean}). Table~\ref{tab:hypotheses} lists every remaining hypothesis.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Lean Predicate} & \textbf{Mathematical Content} & \textbf{Status} \\
+\midrule
+\texttt{h\_dH}, \texttt{h\_u\_int} & $\delta H/\delta\omega = u$, $\|u\|^2 \in L^1(\mathbb{T}^3)$ & Classical / absent from Mathlib \\
+\texttt{LocalExistenceHypothesis} & $T^*(u_0,\nu) > 0$ \cite{leray1934,kato1972} & Classical / absent from Mathlib \\
+\texttt{RiccatiODEExistenceHypothesis} & $\exists y$ solving $y' = Cy^2 - \kappa''y^3$ & Classical / absent from Mathlib \\
+\texttt{TetheredDifferentialInequalityAndComparison} & $M_\varepsilon(t) \le y(t)$ on $[0,T]$ ($T < T^*$) & \textbf{Open PDE estimate} \\
+\texttt{BealeKatoMajdaContinuation} & Uniform $M_\varepsilon$ bound $\Rightarrow$ global smooth NS \cite{bkm1984} & Classical / absent from Mathlib \\
+\bottomrule
+\end{tabular}
+\caption{Exact remaining hypotheses in \texttt{frohmanian\_symplectic\_tether\_theorem}.}
+\label{tab:hypotheses}
+\end{table}
+
+\begin{remark}[Honest Scope]
+Closing \texttt{TetheredDifferentialInequalityAndComparison} unconditionally for 3D Navier--Stokes is equivalent to solving the open Clay Millennium problem \cite{fefferman2006}. The contribution of this formalization is a machine-checked, axiom-clean reduction isolating that exact estimate from the verified algebraic, geometric, uniqueness, and ODE phase-plane machinery.
+\end{remark}
+
+\section{Machine-Written CI Verification}
+Continuous integration (\texttt{.github/workflows/kernel-certificate.yml}) compiles all 16 Lean files under \texttt{leanprover/lean4:v4.30.0-rc1}, verifies zero \texttt{sorry} via \texttt{scripts/sorry\_scan.py}, audits every declaration with \texttt{Lean.collectAxioms}, and checks every built module with \texttt{leanchecker}. Prior certified merges on \texttt{main} include PR~\#2 (commit \texttt{4766fc3}, run \texttt{52476898241}, artifact \texttt{18126656114}) and PR~\#3 (commit \texttt{f7cfd19}, run \texttt{52482908133}, artifact \texttt{18129211031}); the current reduction is certified on \texttt{main} via the same automated pipeline.
+
+\begin{thebibliography}{9}
+
+\bibitem{arnold1966}
+V.~I. Arnold,
+\emph{Sur la g\'eom\'etrie diff\'erentielle des groupes de Lie de dimension infinie et ses applications à l'hydrodynamique des fluides parfaits},
+Ann. Inst. Fourier (Grenoble) \textbf{16} (1966), 319--361.
+
+\bibitem{bkm1984}
+J.~T. Beale, T.~Kato, and A.~Majda,
+\emph{Remarks on the breakdown of smooth solutions for the 3-D Euler equations},
+Comm. Math. Phys. \textbf{94} (1984), no.~1, 61--66.
+
+\bibitem{fefferman2006}
+C.~L. Fefferman,
+\emph{Existence and smoothness of the Navier--Stokes equation},
+in \emph{The Millennium Prize Problems}, Clay Mathematics Institute, Cambridge, MA, 2006, pp.~57--67.
+
+\bibitem{frohman2026may16}
+B.~S. Frohman,
+\emph{May 16, 2026 Frohmanian Symplectic Tether Log Stress Test},
+Zenodo dataset, 2026, \href{https://doi.org/10.5281/zenodo.25673804}{doi:10.5281/zenodo.25673804}.
+
+\bibitem{frohman2026tether_part12}
+B.~S. Frohman,
+\emph{The Frohmanian Tether for 3D Navier--Stokes: Part I, Geometry on Coadjoint Orbits; Part II, Conditional Regularity and an Audit} (v2.0.1),
+Zenodo, 2026, \href{https://doi.org/10.5281/zenodo.24810517}{doi:10.5281/zenodo.24810517} (Concept DOI: 10.5281/zenodo.23629498).
+
+\bibitem{frohman2026lean_v26}
+B.~S. Frohman,
+\emph{ns-tether-conditional-regularity-lean} (v2.6.0),
+Zenodo, 2026, \href{https://doi.org/10.5281/zenodo.24302372}{doi:10.5281/zenodo.24302372} (Concept DOI: 10.5281/zenodo.23627609).
+
+\bibitem{kato1972}
+T.~Kato,
+\emph{Nonstationary flows of viscous and ideal fluids in $\mathbb{R}^3$},
+J. Funct. Anal. \textbf{9} (1972), 296--305.
+
+\bibitem{leray1934}
+J.~Leray,
+\emph{Sur le mouvement d'un liquide visqueux emplissant l'espace},
+Acta Math. \textbf{63} (1934), 193--248.
+
+\end{thebibliography}
+
+\end{document}

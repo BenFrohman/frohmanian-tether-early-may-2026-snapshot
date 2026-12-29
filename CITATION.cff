@@ -1,0 +1,56 @@
+cff-version: 1.2.0
+message: "If you use this software or paper, please cite it using the metadata below."
+title: "The Frohmanian Symplectic Tether (May 2026 Snapshot): A Conditional Machine-Checked Lean 4 Reduction for 3D Navier-Stokes Regularity"
+type: software
+version: 1.0.0
+date-released: 2026-12-29
+license: Apache-2.0
+repository-code: "https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot"
+authors:
+  - family-names: Frohman
+    given-names: Benjamin Stanley
+    orcid: "https://orcid.org/0009-0006-7068-3718"
+abstract: >-
+  Machine-checked Lean 4 conditional reduction of the May 28, 2026 Frohmanian
+  Symplectic Tether framework on the unit 3-torus T^3, verifying canonical
+  degeneracy, classical Euler reproduction, 5-step uniqueness up to nonzero
+  scale (with non-vacuity witness and C1-C3 counterexample), the Riccati
+  comparison ODE phase-plane global bound via the Mean Value Theorem, and
+  continuation reduction under explicit named analytic hypotheses.
+keywords:
+  - Navier-Stokes equations
+  - Lean 4
+  - formal verification
+  - symplectic geometry
+  - coadjoint orbits
+  - conditional regularity
+references:
+  - type: software
+    title: "ns-tether-conditional-regularity-lean (v2.6.0)"
+    authors:
+      - family-names: Frohman
+        given-names: Benjamin Stanley
+        orcid: "https://orcid.org/0009-0006-7068-3718"
+    identifiers:
+      - type: doi
+        value: "10.5281/zenodo.24302372"
+        description: "Version v2.6.0 DOI (Concept DOI: 10.5281/zenodo.23627609)"
+  - type: article
+    title: "The Frohmanian Tether for 3D Navier-Stokes: Part I, Geometry on Coadjoint Orbits; Part II, Conditional Regularity and an Audit"
+    authors:
+      - family-names: Frohman
+        given-names: Benjamin Stanley
+        orcid: "https://orcid.org/0009-0006-7068-3718"
+    identifiers:
+      - type: doi
+        value: "10.5281/zenodo.24810517"
+        description: "Version 2.0.1 DOI (Concept DOI: 10.5281/zenodo.23629498)"
+  - type: data
+    title: "May 16, 2026 Frohmanian Symplectic Tether Log Stress Test"
+    authors:
+      - family-names: Frohman
+        given-names: Benjamin Stanley
+        orcid: "https://orcid.org/0009-0006-7068-3718"
+    identifiers:
+      - type: doi
+        value: "10.5281/zenodo.25673804"

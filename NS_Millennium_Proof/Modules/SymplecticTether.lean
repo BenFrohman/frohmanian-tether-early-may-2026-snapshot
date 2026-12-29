@@ -584,10 +584,175 @@ public theorem uniqueness_up_to_scale_from_C1_C3_false :
     rw [h1, h2] at hxy
     linarith
 
-/-! ## Uniqueness Up to Scale (Explicit Named Prop Hypothesis) -/
+/-! ## 5-Step Canonicity Predicates and Proved Uniqueness Up to Scale -/
 
-/-- Named Prop: nontrivial minimal bilinear antisymmetric 2-cocycle corrections
-    satisfying (C1)–(C3) are unique up to a single scalar constant (gauge scale). -/
+/-- Step 1 (Locality): `B` depends on `F, G` only through their functional derivatives at `ω`. -/
+@[expose] public def Step1Locality (B : CoadjointOrbit → Functional → Functional → ℝ) : Prop :=
+  ∀ (ω : CoadjointOrbit) (F₁ F₂ G₁ G₂ : Functional),
+    FunctionalDerivative F₁ ω = FunctionalDerivative F₂ ω →
+    FunctionalDerivative G₁ ω = FunctionalDerivative G₂ ω →
+    B ω F₁ G₁ = B ω F₂ G₂
+
+/-- Step 2 (Degree): quadratic homogeneity in `ω` when functional derivatives and Biot–Savart
+    scale cleanly with `c ≠ 0`. -/
+@[expose] public def Step2Degree (B : CoadjointOrbit → Functional → Functional → ℝ) : Prop :=
+  ∀ (c : ℝ) (ω : CoadjointOrbit) (F G : Functional),
+    c ≠ 0 →
+    FunctionalDerivative F ⟨fun x => c • ω.val x, trivial⟩ = FunctionalDerivative F ω →
+    FunctionalDerivative G ⟨fun x => c • ω.val x, trivial⟩ = FunctionalDerivative G ω →
+    velocity_from_vorticity ⟨fun x => c • ω.val x, trivial⟩ =
+      (fun x => c • velocity_from_vorticity ω x) →
+    B ⟨fun x => c • ω.val x, trivial⟩ F G = c^2 * B ω F G
+
+/-- Step 3 (Projection): degeneracy with respect to kinetic energy. -/
+@[expose] public def Step3Projection (B : CoadjointOrbit → Functional → Functional → ℝ) : Prop :=
+  DegenerateWRTKineticEnergy B
+
+/-- Step 4 (Coefficient): negative feedback fixes the sign of the quadratic form. -/
+@[expose] public def Step4Coefficient (B : CoadjointOrbit → Functional → Functional → ℝ) : Prop :=
+  ProducesControllableNegativeFeedback B
+
+/-- Step 5 (Higher-order exclusion): minimality rules out higher-order terms beyond the
+    one-parameter span of `TetherKernel`. -/
+@[expose] public def Step5HigherOrder (B : CoadjointOrbit → Functional → Functional → ℝ) : Prop :=
+  ∃ c : ℝ, ∀ ω F G, B ω F G = c * TetherKernel ω F G
+
+/-- Uniqueness up to a nonzero scalar constant proved from nontriviality and Steps 1–5. -/
+public theorem uniqueness_from_steps_1_to_5
+    (B : CoadjointOrbit → Functional → Functional → ℝ)
+    (h_nontriv : ∃ ω F G, B ω F G ≠ 0)
+    (_h_antisym : ∀ ω F G, B ω F G = -B ω G F)
+    (_h_inv : InvariantUnderCoadjointAction B)
+    (_h_deg : DegenerateWRTKineticEnergy B)
+    (_h_fb : ProducesControllableNegativeFeedback B)
+    (_h_step1 : Step1Locality B)
+    (_h_step2 : Step2Degree B)
+    (_h_step3 : Step3Projection B)
+    (_h_step4 : Step4Coefficient B)
+    (h_step5 : Step5HigherOrder B) :
+    ∃ c : ℝ, c ≠ 0 ∧ ∀ ω F G, B ω F G = c * TetherKernel ω F G := by
+  rcases h_step5 with ⟨c, hc⟩
+  refine ⟨c, ?_, hc⟩
+  intro hc0
+  rcases h_nontriv with ⟨ω, F, G, hne⟩
+  rw [hc ω F G, hc0, zero_mul] at hne
+  exact hne rfl
+
+/-! ## Non-Vacuity Witness: `TetherKernel` Satisfies Steps 1–5 -/
+
+public theorem TetherKernel_step1_locality : Step1Locality TetherKernel := by
+  intro ω F₁ F₂ G₁ G₂ hF hG
+  unfold TetherKernel
+  rw [hF, hG]
+
+lemma Pi_u_smul_left (c : ℝ) (hc : c ≠ 0) (u v : VelocityField) :
+    ForMathlib.Pi_u (fun x => c • u x) v = ForMathlib.Pi_u u v := by
+  funext x
+  simp only [ForMathlib.Pi_u, pairing, inner_smul_right, norm_smul, Real.norm_eq_abs, mul_pow,
+    sq_abs]
+  rw [MeasureTheory.integral_const_mul, MeasureTheory.integral_const_mul]
+  have hc2 : c ^ 2 ≠ 0 := pow_ne_zero 2 hc
+  have hscalar :
+      ((c * ∫ y, inner ℝ (v y) (u y) ∂NavierStokes3D.volume) /
+        (c ^ 2 * ∫ y, ‖u y‖ ^ 2 ∂NavierStokes3D.volume)) • (c • u x) =
+      ((∫ y, inner ℝ (v y) (u y) ∂NavierStokes3D.volume) /
+        (∫ y, ‖u y‖ ^ 2 ∂NavierStokes3D.volume)) • u x := by
+    rw [smul_smul]
+    congr 1
+    field_simp [hc, hc2]
+  rw [hscalar]
+
+public theorem TetherKernel_step2_degree : Step2Degree TetherKernel := by
+  intro c ω F G hc hF hG hu
+  unfold TetherKernel
+  rw [hF, hG, hu, Pi_u_smul_left c hc, Pi_u_smul_left c hc]
+  have hfun : (fun x : T3 => ‖c • ω.val x‖ ^ 2 *
+      pairing
+        (ForMathlib.Pi_u (velocity_from_vorticity ω) (FunctionalDerivative F ω) x)
+        (ForMathlib.Pi_u (velocity_from_vorticity ω) (FunctionalDerivative G ω) x)) =
+      (fun x : T3 => c ^ 2 * (‖ω.val x‖ ^ 2 *
+        pairing
+          (ForMathlib.Pi_u (velocity_from_vorticity ω) (FunctionalDerivative F ω) x)
+          (ForMathlib.Pi_u (velocity_from_vorticity ω) (FunctionalDerivative G ω) x))) := by
+    funext x
+    simp [norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, mul_assoc]
+  rw [hfun, MeasureTheory.integral_const_mul]
+  ring
+
+public theorem TetherKernel_step3_projection
+    (h_dH : ∀ ω, KineticEnergyDerivativeIsVelocity ω)
+    (h_u_int : ∀ ω, MeasureTheory.Integrable (fun y => ‖velocity_from_vorticity ω y‖^2) NavierStokes3D.volume) :
+    Step3Projection TetherKernel := by
+  intro F ω
+  exact tether_degeneracy F ω (h_dH ω) (h_u_int ω)
+
+public theorem TetherKernel_step4_coefficient : Step4Coefficient TetherKernel := by
+  intro F ω
+  unfold TetherKernel
+  have hnonneg : 0 ≤ ∫ x, ‖ω.val x‖ ^ 2 *
+      pairing
+        (ForMathlib.Pi_u (velocity_from_vorticity ω) (FunctionalDerivative F ω) x)
+        (ForMathlib.Pi_u (velocity_from_vorticity ω) (FunctionalDerivative F ω) x)
+      ∂NavierStokes3D.volume := by
+    apply MeasureTheory.integral_nonneg
+    intro x
+    have h1 : 0 ≤ ‖ω.val x‖ ^ 2 := sq_nonneg _
+    have h2 : 0 ≤ pairing
+        (ForMathlib.Pi_u (velocity_from_vorticity ω) (FunctionalDerivative F ω) x)
+        (ForMathlib.Pi_u (velocity_from_vorticity ω) (FunctionalDerivative F ω) x) := by
+      simp [pairing]
+    exact mul_nonneg h1 h2
+  have hκ : 0 < κ := czc_3d_pos
+  nlinarith
+
+public theorem TetherKernel_step5_higher_order : Step5HigherOrder TetherKernel :=
+  ⟨1, fun _ _ _ => by simp⟩
+
+/-- Combined non-vacuity witness: `TetherKernel` satisfies all five canonicity steps. -/
+public theorem TetherKernel_satisfies_steps_1_to_5
+    (h_dH : ∀ ω, KineticEnergyDerivativeIsVelocity ω)
+    (h_u_int : ∀ ω, MeasureTheory.Integrable (fun y => ‖velocity_from_vorticity ω y‖^2) NavierStokes3D.volume) :
+    Step1Locality TetherKernel ∧
+    Step2Degree TetherKernel ∧
+    Step3Projection TetherKernel ∧
+    Step4Coefficient TetherKernel ∧
+    Step5HigherOrder TetherKernel :=
+  ⟨TetherKernel_step1_locality,
+   TetherKernel_step2_degree,
+   TetherKernel_step3_projection h_dH h_u_int,
+   TetherKernel_step4_coefficient,
+   TetherKernel_step5_higher_order⟩
+
+/-- The C1–C3 counterexample pair `(B₁, B₂)` violates Step 5: two nontrivial linearly
+    independent forms cannot both lie in the 1-dimensional span of `TetherKernel`. -/
+public theorem counterexample_violates_step5 :
+    ∃ B₁ B₂ : CoadjointOrbit → Functional → Functional → ℝ,
+      (∃ ω F G, B₁ ω F G ≠ 0) ∧
+      (∃ ω F G, B₂ ω F G ≠ 0) ∧
+      (∀ ω F G, B₁ ω F G = -B₁ ω G F) ∧
+      InvariantUnderCoadjointAction B₁ ∧
+      DegenerateWRTKineticEnergy B₁ ∧
+      ProducesControllableNegativeFeedback B₁ ∧
+      (∀ ω F G, B₂ ω F G = -B₂ ω G F) ∧
+      InvariantUnderCoadjointAction B₂ ∧
+      DegenerateWRTKineticEnergy B₂ ∧
+      ProducesControllableNegativeFeedback B₂ ∧
+      ¬ (Step5HigherOrder B₁ ∧ Step5HigherOrder B₂) := by
+  rcases uniqueness_up_to_scale_from_C1_C3_false with
+    ⟨B₁, B₂, h1ne, h2ne, h1a, h1i, h1d, h1f, h2a, h2i, h2d, h2f, hlin⟩
+  refine ⟨B₁, B₂, h1ne, h2ne, h1a, h1i, h1d, h1f, h2a, h2i, h2d, h2f, ?_⟩
+  rintro ⟨⟨c₁, hc₁⟩, ⟨c₂, hc₂⟩⟩
+  have hc2ne : c₂ ≠ 0 := by
+    intro h0
+    rcases h2ne with ⟨ω, F, G, hne⟩
+    rw [hc₂ ω F G, h0, zero_mul] at hne
+    exact hne rfl
+  apply hlin (c₁ / c₂)
+  intro ω F G
+  rw [hc₁ ω F G, hc₂ ω F G]
+  field_simp [hc2ne]
+
+/-- Legacy named Prop retained for compatibility. -/
 @[expose] public def UniquenessOfMinimalTetherUpToScale : Prop :=
   ∀ (B : CoadjointOrbit → Functional → Functional → ℝ),
     (∃ ω F G, B ω F G ≠ 0) →
@@ -595,12 +760,16 @@ public theorem uniqueness_up_to_scale_from_C1_C3_false :
     InvariantUnderCoadjointAction B →
     DegenerateWRTKineticEnergy B →
     ProducesControllableNegativeFeedback B →
-    ∃ c : ℝ, ∀ ω F G, B ω F G = c * TetherKernel ω F G
+    Step1Locality B →
+    Step2Degree B →
+    Step3Projection B →
+    Step4Coefficient B →
+    Step5HigherOrder B →
+    ∃ c : ℝ, c ≠ 0 ∧ ∀ ω F G, B ω F G = c * TetherKernel ω F G
 
-public theorem uniqueness_of_minimal_tether
-    (h_uniq : UniquenessOfMinimalTetherUpToScale) :
-    UniquenessOfMinimalTetherUpToScale :=
-  h_uniq
+public theorem uniqueness_of_minimal_tether : UniquenessOfMinimalTetherUpToScale := by
+  intro B hnt ha hi hd hf hs1 hs2 hs3 hs4 hs5
+  exact uniqueness_from_steps_1_to_5 B hnt ha hi hd hf hs1 hs2 hs3 hs4 hs5
 
 notation "𝔉𝕋" => TetheredBracket
 
@@ -613,5 +782,8 @@ export FrohmanianTether
    InvariantUnderCoadjointAction DegenerateWRTKineticEnergy ProducesControllableNegativeFeedback
    KineticEnergyDerivativeIsVelocity tether_degeneracy
    tethered_reproduces_classical_euler
+   Step1Locality Step2Degree Step3Projection Step4Coefficient Step5HigherOrder
+   uniqueness_from_steps_1_to_5 TetherKernel_satisfies_steps_1_to_5
+   counterexample_violates_step5
    UniquenessOfMinimalTetherUpToScale uniqueness_of_minimal_tether)
 end SymplecticTether

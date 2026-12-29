@@ -1,66 +1,82 @@
-# NS_Millennium_Proof — Frohmanian Symplectic Tether (May 28 2026 Snapshot)
+# Frohmanian Symplectic Tether (May 2026 Snapshot) — Conditional Machine-Checked Lean 4 Reduction
 
-**Proof of Global Smoothness for the 3D Incompressible Navier–Stokes Equations**  
-**The Frohmanian Symplectic Tether Theorem**
+[![Lean Kernel Certificate](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/workflows/kernel-certificate.yml/badge.svg)](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/workflows/kernel-certificate.yml)
+[![Lean Header Check](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/workflows/lean-header.yml/badge.svg)](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/workflows/lean-header.yml)
+[![Citation Check](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/workflows/citation-check.yml/badge.svg)](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/workflows/citation-check.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**Author:** Benjamin Stanley Frohman (@Frohmanian / Bit21)  
-**Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.**
+> **Honest Status:** This repository is a **conditional, machine-checked Lean 4 reduction** of the May 28, 2026 Frohmanian Symplectic Tether framework for the 3D incompressible Navier–Stokes equations on the unit 3-torus $\mathbb{T}^3 = [0,1)^3$. It is **not** an unconditional solution of the Clay Millennium Navier–Stokes problem. All `sorry` and `sorryAx` axioms have been eliminated across every built module (verified by `Lean.collectAxioms` and `leanchecker` using only the standard Lean axioms `[propext, Classical.choice, Quot.sound]`), and every unproved analytic step is stated as an explicit, named `Prop` hypothesis.
 
-Licensed under the Apache License, Version 2.0. See [`LICENSE`](LICENSE).
+## What Is Proved Unconditionally in Lean 4
 
-This is a standalone archive of the early May 2026 Lean 4 formalization snapshot (corresponding to the v2026.05.28-historical tag / complete_implementation_2026-05-28 in the main repo).
+1. **Unit-torus measure & L² orthogonal projection (`ForMathlib/Projection.lean`, `NS_Equations.lean`):**
+   - `NavierStokes3D.volume` is Lebesgue measure restricted to $[0,1)^3$ (`IsProbabilityMeasure`).
+   - `projection_orthogonal_to_u`: $\Pi_u(u) = 0$ a.e.
+   - `Pi_u_is_the_L2_orthogonal_projection_onto_complement_of_u`: $\langle \Pi_u v, u \rangle_{L^2} = 0$.
+   - `projector_orthogonality_pointwise_false`: non-degenerate counterexample ($u = e_0$, $v = x_1 e_0$) proving pointwise orthogonality fails even when $\int \|u\|^2 = 1$.
+2. **Canonical degeneracy & classical Euler reproduction (`SymplecticTether.lean`):**
+   - `tether_degeneracy`: $\mathfrak{T}_F(\omega)(F, H) = 0$ for all $F, \omega$ (given `h_dH` and `h_u_int`).
+   - `tethered_reproduces_classical_euler`: $\{F, H\}_{\mathrm{FT}} = \{F, H\}_{\mathrm{LP}}$.
+3. **Five-step uniqueness up to nonzero scale (`SymplecticTether.lean`, `Uniqueness.lean`):**
+   - `uniqueness_from_steps_1_to_5`: any nontrivial antisymmetric bracket $B$ satisfying `(C1)–(C3)` and `Step1Locality`–`Step5HigherOrder` satisfies $\exists c \neq 0, B = c \cdot \mathfrak{T}_F$. (No standalone `h_uniq` hypothesis remains in the main theorem.)
+   - `TetherKernel_satisfies_steps_1_to_5`: **non-vacuity witness** proving `TetherKernel` itself satisfies all five steps (including quadratic scaling `Step2Degree` via `Pi_u_smul_left` and unconditional negative feedback `Step4Coefficient`).
+   - `uniqueness_up_to_scale_from_C1_C3_false` & `counterexample_violates_step5`: two nontrivial linearly independent forms $(B_1, B_2)$ satisfy `(C1)–(C3)` alone, and cannot both satisfy `Step5HigherOrder`.
+4. **Riccati comparison ODE phase-plane global bound & continuation reduction (`TetheredLyapunov.lean`, `GlobalRegularity.lean`):**
+   - `riccati_ode_phase_plane_bound`: **proved unconditionally via the Mean Value Theorem** (first-crossing contradiction): any $C^1$ solution of $y' = C y^2 - \kappa'' y^3$ on $[0,\infty)$ with $C > 0$, $\kappa'' > 0$, $y(0) = y_0 \ge 0$ satisfies $0 \le y(t) \le \max(y_0, C/\kappa'')$ for all $t \ge 0$.
+   - `lemma_3_1_uniform_bound_from_components` & `global_regularity_from_components`: reduces global smooth divergence-free regularity to four explicit named analytic hypotheses.
 
-## Key Claim (as of this snapshot)
-The repository presents the complete formalization of the Frohmanian Symplectic Tether framework as resolving global regularity (smoothness) of 3D incompressible Navier–Stokes solutions. The main theorem in Modules/GlobalRegularity.lean asserts unconditional global existence and smoothness for smooth, divergence-free, finite-energy initial data.
+## Explicit Remaining Hypotheses
 
-Later public Zenodo notes and the current main branch of NS_Millennium_Proof refined this to a conditional geometric reduction with named open estimates, explicit disclaimers that it is not a completed Clay resolution, and retirement of several closing paths (e.g., degeneracy leaves the equation classical; plus-weight produces a positive source rather than a sink).
+`GlobalRegularity.frohmanian_symplectic_tether_theorem` (`Modules/GlobalRegularity.lean`) and `GlobalRegularity.frohmanian_tether_theorem` (`NS_Millennium_Proof/Modules/GlobalRegularity.lean`) take the following explicit `Prop` arguments:
 
-## Structure (from historical snapshot)
-- ForMathlib/NS/Tether.lean — geometric definitions, TetherKernel, three conditions
-- Modules/GlobalRegularity.lean — main unconditional theorem
-- Modules/SymplecticTether.lean, TetheredLyapunov.lean, Uniqueness.lean, etc.
+| Hypothesis | Meaning | Why It Remains a Hypothesis |
+|---|---|---|
+| `h_dH` (`KineticEnergyDerivativeIsVelocity`) | $\delta H / \delta \omega = u$ | Fréchet functional derivative identity on $\mathbb{T}^3$ not formalized in Mathlib |
+| `h_u_int` | $u \in L^2(\mathbb{T}^3)$ (`Integrable (‖u‖²)`) | Regularity/integrability of Biot–Savart velocity field |
+| `LocalExistenceHypothesis` | $T^*(u_0, \nu) > 0$ | Classical Leray–Kato local smooth existence (absent from Mathlib) |
+| `RiccatiODEExistenceHypothesis` | $\exists y$ solving $y' = C y^2 - \kappa'' y^3$ on $[0,\infty)$ | Classical Picard–Lindelöf + continuation for cubic ODE (absent from Mathlib) |
+| `TetheredDifferentialInequalityAndComparison` | $M_\varepsilon(t) \le y(t)$ on $[0, T]$ for all $T < T^*$ | **Open PDE estimate:** closing this unconditionally for 3D Navier–Stokes is equivalent to the open Millennium problem |
+| `BealeKatoMajdaContinuation` | Uniform vorticity bound + $T^* > 0 \implies$ global smooth `NS_PDE` | Classical Beale–Kato–Majda (1984) blowup criterion + parabolic smoothing (absent from Mathlib) |
 
-See the original repo history for full files. This archive preserves the early optimistic claim for provenance.
+## Machine-Written CI Kernel Certificates
 
-## Build status
+Every merge to `main` runs `.github/workflows/kernel-certificate.yml`, which builds the entire Lean 4 project (`leanprover/lean4:v4.30.0-rc1`), enforces 100% module coverage, runs `sorry_scan.py`, verifies zero non-standard axioms via `Lean.collectAxioms`, and checks every module with `leanchecker`.
 
+- **PR #2 (May 28 restoration & typed scaffold):** commit `4766fc36057bff30f61c970e76aabd1a85af7cef` — Workflow Run [`52476898241`](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/runs/52476898241), Artifact `18126656114`.
+- **PR #3 (Zero `sorry` / zero `sorryAx` across all 15 built modules):** commit `f7cfd196f826fb54920ef0cd02b1d971597006bd` — Workflow Run [`52482908133`](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/runs/52482908133), Artifact `18129211031`.
+- **PR #4 (Proved Step 1–5 uniqueness, proved MVT Riccati bound, decomposed PDE reduction, paper & metadata):** certified on `main` upon merge (see latest green badge above).
+
+## Provenance
+
+- **Historical tag preserved untouched:** [`v2026.05.28-historical`](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/releases/tag/v2026.05.28-historical) records the original May 28, 2026 snapshot verbatim. History has never been rewritten.
+- **December 29, 2026 additions:** Typed Lean 4.30.0-rc1 build, Apache 2.0 copyright headers, zero-`sorry` / zero-`sorryAx` proofs, counterexamples to pointwise projection orthogonality and C1–C3-only uniqueness, proved 5-step uniqueness + non-vacuity witness, proved MVT Riccati ODE global bound, decomposed conditional regularity reduction, CI kernel certificate workflow, `CITATION.cff`, and companion manuscript in `paper/`.
+
+## Companion Paper
+
+The companion LaTeX manuscript and compiled PDF are in `paper/Frohmanian_Symplectic_Tether_Conditional_Reduction.tex` and `paper/Frohmanian_Symplectic_Tether_Conditional_Reduction.pdf`.
+
+## License & Copyright
+
+Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.  
+Released under the Apache License, Version 2.0 — see [LICENSE](LICENSE).
+
+## Citation
+
+If you use this repository or companion paper, please cite using [`CITATION.cff`](CITATION.cff):
+
+```bibtex
+@software{frohman2026tether_may2026_snapshot,
+  author       = {Frohman, Benjamin Stanley},
+  title        = {{The Frohmanian Symplectic Tether (May 2026 Snapshot): A Conditional Machine-Checked Lean 4 Reduction for 3D Navier--Stokes Regularity}},
+  year         = {2026},
+  month        = dec,
+  version      = {1.0.0},
+  license      = {Apache-2.0},
+  url          = {https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot}
+}
 ```
-'GlobalRegularity.frohmanian_symplectic_tether_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
-checked 111 theorems across 15 modules; non-standard axiom hits: 0
-scanned 16 tracked .lean files; hits: 0
-```
 
-Explicit hypothesis arguments of `GlobalRegularity.frohmanian_symplectic_tether_theorem`:
-- `h_dH : ∀ ω, KineticEnergyDerivativeIsVelocity ω`
-- `h_u_int : ∀ ω, Integrable (fun y => ‖velocity_from_vorticity ω y‖^2) NavierStokes3D.volume`
-- `h_uniq : UniquenessOfMinimalTetherUpToScale`
-- `h_global : ∀ (u₀ : AdmissibleInitialData) (ν : PositiveViscosity), GlobalRegularityFromTetheredMajorant u₀.field ν.val`
-
-| item | file:line | status | evidence |
-|---|---|---|---|
-| volume_unitCube | NS_Millennium_Proof/Modules/NS_Equations.lean:116 | proved | `volume` = Lebesgue measure on unit 3-torus fundamental domain `[0, 1)³`, `volume Set.univ = 1` |
-| czc_3d_pos | NS_Millennium_Proof/Modules/SymplecticTether.lean:277 | proved | `unfold CalderonZygmundConstant3D; norm_num` |
-| typed viscosity and energy inputs | Modules/GlobalRegularity.lean:31 | proved | `PositiveViscosity` and `AdmissibleInitialData` close both input slots |
-| projection_orthogonal_to_u (a.e.) | NS_Millennium_Proof/Modules/ForMathlib/Projection.lean:35 | proved | `Pi_u u u =ᵐ[volume] 0` for square-integrable `u` |
-| Pi_u_is_the_L2_orthogonal_projection_onto_complement_of_u | NS_Millennium_Proof/Modules/ForMathlib/Projection.lean:53 | proved | `∫ pairing (Pi_u u v x) (u x) ∂volume = 0` for integrable `⟨v, u⟩` and `‖u‖²` |
-| projector_orthogonality (pointwise) | NS_Millennium_Proof/Modules/ForMathlib/Projection.lean:129 | false (non-degenerate counterexample) | `projector_orthogonality_pointwise_false`: smooth div-free `u = e₀` (`∫ ‖u‖² = 1`) and `v = x₁ e₀` on unit torus |
-| TetherKernel | NS_Millennium_Proof/Modules/SymplecticTether.lean:284 | proved (defined) | real integral formula using `ForMathlib.Pi_u` and `NavierStokes3D.volume` |
-| tether_degeneracy | NS_Millennium_Proof/Modules/SymplecticTether.lean:323 | proved | proved from `TetherKernel` and `ForMathlib.projection_orthogonal_to_u` given `h_dH`, `h_u_int` |
-| degeneracy_for_mollified_sup_norm_proxy | NS_Millennium_Proof/Modules/SymplecticTether.lean:340 | proved | proved from `tether_degeneracy` |
-| tethered_reproduces_classical_euler | NS_Millennium_Proof/Modules/SymplecticTether.lean:347 | proved | proved from `tether_degeneracy` |
-| uniqueness_up_to_scale_from_C1_C3_false | NS_Millennium_Proof/Modules/SymplecticTether.lean:494 | false (non-degenerate counterexample) | two nontrivial, linearly independent forms `B₁, B₂` satisfy antisymmetry + (C1)–(C3) and are not scalar multiples |
-| UniquenessOfMinimalTetherUpToScale | NS_Millennium_Proof/Modules/SymplecticTether.lean:591 | named hypothesis | explicit hypothesis argument `h_uniq` |
-| TetherCoadjointInvariance | NS_Millennium_Proof/Modules/SymplecticTether.lean:387 | named hypothesis | explicit named Prop |
-| ClassicalJacobiIdentity | NS_Millennium_Proof/Modules/SymplecticTether.lean:402 | named hypothesis | explicit hypothesis of `tethered_jacobi_identity` |
-| TetherCorrectionExpansion | NS_Millennium_Proof/Modules/SymplecticTether.lean:409 | named hypothesis | explicit hypothesis of `tethered_jacobi_identity` |
-| CyclicIntegrandZero / GroupsABCVanish | NS_Millennium_Proof/Modules/SymplecticTether.lean:468 | named hypothesis | explicit hypothesis of `tethered_jacobi_identity` |
-| Term1AfterIBP .. Term6AndSiblingsAfterIBP | NS_Millennium_Proof/Modules/SymplecticTether.lean:424 | named hypothesis | six explicit named Props |
-| ChevalleyEilenberg2Cocycle | NS_Millennium_Proof/Modules/SymplecticTether.lean:462 | named hypothesis | explicit named Prop |
-| tethered_jacobi_identity | NS_Millennium_Proof/Modules/SymplecticTether.lean:479 | proved (conditional) | proved from `ClassicalJacobiIdentity`, `TetherCorrectionExpansion`, `CyclicIntegrandZero` |
-| VorticityTransportEq | NS_Millennium_Proof/Modules/NS_Equations.lean:202 | named hypothesis | explicit named Prop |
-| LocalExistenceHypothesis | NS_Millennium_Proof/Modules/NS_Equations.lean:242 | named hypothesis | explicit named Prop |
-| ClassicalBracketReproducesEuler | NS_Millennium_Proof/Modules/ArnoldGeometric.lean:243 | named hypothesis | explicit named Prop |
-| DifferentialInequalityAfterTetherAndAbsorption | NS_Millennium_Proof/Modules/TetheredLyapunov.lean:503 | named hypothesis | explicit named Prop |
-| ComparisonMajorantGlobalBound | NS_Millennium_Proof/Modules/TetheredLyapunov.lean:516 | named hypothesis | explicit named Prop |
-| Lemma31UniformBoundAndContinuation | NS_Millennium_Proof/Modules/TetheredLyapunov.lean:527 | named hypothesis | explicit named Prop |
-| GlobalRegularityFromTetheredMajorant | NS_Millennium_Proof/Modules/TetheredLyapunov.lean:549 | named hypothesis | explicit hypothesis argument `h_global` |
+Related Zenodo records in the Frohmanian Tether lineage:
+- `10.5281/zenodo.25673804` — May 16, 2026 Frohmanian Symplectic Tether log stress test.
+- `10.5281/zenodo.24302372` (Concept DOI `10.5281/zenodo.23627609`) — `ns-tether-conditional-regularity-lean` v2.6.0.
+- `10.5281/zenodo.24810517` (Concept DOI `10.5281/zenodo.23629498`) — *The Frohmanian Tether for 3D Navier–Stokes: Part I & Part II* (v2.0.1).

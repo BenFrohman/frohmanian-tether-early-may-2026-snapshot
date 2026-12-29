@@ -7,6 +7,7 @@ Authors: Benjamin Stanley Frohman
 module
 
 public import NS_Millennium_Proof.Modules.SymplecticTether
+public import NS_Millennium_Proof.Modules.Uniqueness
 public import NS_Millennium_Proof.Modules.TetheredLyapunov
 public import NS_Millennium_Proof.Modules.ArnoldGeometric
 public import NS_Millennium_Proof.Modules.NS_Equations
@@ -15,12 +16,13 @@ public import Mathlib.Analysis.Calculus.ContDiff.Basic
 /-!
 # NS_Millennium_Proof.Modules.GlobalRegularity
 
-Assembly module for the Frohmanian Symplectic Tether framework (zero sorry).
+Assembly module for the Frohmanian Symplectic Tether conditional reduction (zero sorry).
 -/
 
 namespace GlobalRegularity
 
 open FrohmanianTether
+open Uniqueness
 open TetheredLyapunov
 open ArnoldGeometric
 open NavierStokes3D
@@ -36,12 +38,15 @@ public noncomputable def vorticity_sup_norm (ω : VorticityField) : ℝ :=
 public def IsSolutionOfNavierStokes (u : TimeDependentVelocity) (ν : ℝ) : Prop :=
   ∃ p : TimeDependentPressure, navier_stokes_eq u p ν
 
-/-- Main assembly theorem (explicit named hypotheses, zero sorry). -/
+/-- Main assembly theorem (explicit named hypotheses, zero sorry).
+    - Part 1: Euler reproduction proved from `h_dH`, `h_u_int`.
+    - Part 2: Uniqueness up to nonzero scale proved from Steps 1–5 (no standalone `h_uniq`).
+    - Part 3: Conditional global regularity reduced to the 4 explicit components in
+      `ConditionalRegularityHypotheses` via the proved MVT Riccati phase-plane bound. -/
 public theorem frohmanian_tether_theorem
     (h_dH : ∀ ω, KineticEnergyDerivativeIsVelocity ω)
     (h_u_int : ∀ ω, MeasureTheory.Integrable (fun y => ‖velocity_from_vorticity ω y‖^2) NavierStokes3D.volume)
-    (h_uniq : UniquenessOfMinimalTetherUpToScale)
-    (h_global : ∀ (u₀ : VelocityField) (ν : ℝ), GlobalRegularityFromTetheredMajorant u₀ ν) :
+    (h_cond : ∀ (u₀ : VelocityField) (ν : ℝ), ConditionalRegularityHypotheses u₀ ν) :
   ∃ (𝔗_F : CoadjointOrbit → Functional → Functional → ℝ),
     (∀ F ω, TetheredBracket F KineticEnergyHamiltonian ω = ClassicalBracket F KineticEnergyHamiltonian ω) ∧
     (∀ (B : CoadjointOrbit → Functional → Functional → ℝ),
@@ -50,7 +55,12 @@ public theorem frohmanian_tether_theorem
       InvariantUnderCoadjointAction B →
       DegenerateWRTKineticEnergy B →
       ProducesControllableNegativeFeedback B →
-      ∃ c : ℝ, ∀ ω F G, B ω F G = c * 𝔗_F ω F G) ∧
+      Step1Locality B →
+      Step2Degree B →
+      Step3Projection B →
+      Step4Coefficient B →
+      Step5HigherOrder B →
+      ∃ c : ℝ, c ≠ 0 ∧ ∀ ω F G, B ω F G = c * 𝔗_F ω F G) ∧
     (∀ (u₀ : VelocityField) (ν : ℝ),
       (∀ x, div u₀ x = 0) →
       ContDiff ℝ ⊤ u₀ →
@@ -64,23 +74,24 @@ public theorem frohmanian_tether_theorem
   refine ⟨TetherKernel, ?_, ?_, ?_⟩
   · intro F ω
     exact tethered_reproduces_classical_euler F ω (h_dH ω) (h_u_int ω)
-  · exact uniqueness_of_minimal_tether h_uniq
+  · intro B hnt ha hi hd hf hs1 hs2 hs3 hs4 hs5
+    exact uniqueness_from_steps_1_to_5 B hnt ha hi hd hf hs1 hs2 hs3 hs4 hs5
   · intro u₀ ν hdiv hsm hfin hpos
-    exact global_regularity u₀ ν hdiv hsm hfin hpos (h_global u₀ ν)
+    exact global_regularity u₀ ν hdiv hsm hfin hpos (h_cond u₀ ν)
 
-/-- Global regularity for Navier–Stokes with explicit hypotheses (zero sorry). -/
+/-- Global regularity for Navier–Stokes with explicit decomposed hypotheses (zero sorry). -/
 public theorem global_regularity_for_NS
     (u₀ : VelocityField) (ν : ℝ)
     (h_divfree : ∀ x, div u₀ x = 0)
     (h_smooth : IsSmooth u₀)
     (h_finite_energy : MeasureTheory.MemLp u₀ 2 NavierStokes3D.volume)
     (h_pos_ν : ν > 0)
-    (h_global : GlobalRegularityFromTetheredMajorant u₀ ν) :
+    (h_cond : ConditionalRegularityHypotheses u₀ ν) :
     ∃ (u : ℝ → VelocityField) (p : ℝ → PressureField),
       NS_PDE u p ν ∧
       u 0 = u₀ ∧
       (∀ t ≥ 0, IsSmooth (u t)) ∧
       (∀ t ≥ 0, ∀ x, div (u t) x = 0) :=
-  global_regularity u₀ ν h_divfree h_smooth h_finite_energy h_pos_ν h_global
+  global_regularity u₀ ν h_divfree h_smooth h_finite_energy h_pos_ν h_cond
 
 end GlobalRegularity

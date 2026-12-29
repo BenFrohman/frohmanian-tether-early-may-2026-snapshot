@@ -97,14 +97,12 @@ jobs:
       - name: Kernel re-check one module at a time
         run: |
           set -o pipefail
-          LEANBIN="$(dirname "$(elan which lean)")"
-          PREFIX="$(dirname "$LEANBIN")"
-          sed 's/target\.isPrefixOf m/target == m/' "$PREFIX/src/lean/LeanChecker.lean" > /tmp/LeanCheckerExact.lean
+          export LEAN_NUM_THREADS=1
           : > cert-out/leanchecker.txt
           fail=0
           while read -r m; do
             [ -n "$m" ] || continue
-            if lake env lean --run /tmp/LeanCheckerExact.lean "$m" >> cert-out/leanchecker.txt 2>&1; then
+            if lake env leanchecker "$m" >> cert-out/leanchecker.txt 2>&1; then
               echo "$m: OK" | tee -a cert-out/leanchecker.txt
             else
               echo "$m: FAILED" | tee -a cert-out/leanchecker.txt

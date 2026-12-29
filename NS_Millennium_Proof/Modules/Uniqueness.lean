@@ -8,6 +8,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import NS_Millennium_Proof.Modules.SymplecticTether
+public import NS_Millennium_Proof.Modules.Assumptions
 
 /-!
 # NS_Millennium_Proof.Modules.Uniqueness
@@ -67,3 +68,42 @@ public theorem c1_c3_counterexample_violates_step5 :
 
 end
 end Uniqueness
+
+namespace FrohmanianTether
+open ArnoldGeometric
+
+public theorem step1_locality
+    (B : CoadjointOrbit → Functional → Functional → ℝ)
+    (h_loc : Step1Locality B) : Step1Locality B :=
+  h_loc
+
+public theorem step2_degree
+    (B : CoadjointOrbit → Functional → Functional → ℝ)
+    (h_deg : Step2Degree B) : Step2Degree B :=
+  h_deg
+
+public theorem step3_projection
+    (B : CoadjointOrbit → Functional → Functional → ℝ)
+    (h_deg : DegenerateWRTKineticEnergy B) :
+    Step3Projection B :=
+  h_deg
+
+public theorem step4_coefficient
+    (B : CoadjointOrbit → Functional → Functional → ℝ)
+    (h_fb : ProducesControllableNegativeFeedback B) :
+    Step4Coefficient B :=
+  h_fb
+
+public theorem step5_higher_order
+    (B : CoadjointOrbit → Functional → Functional → ℝ)
+    (h_ho : Step5HigherOrder B) :
+    Step5HigherOrder B :=
+  h_ho
+
+/-- Uniqueness of the minimal tether up to scale (explicit hypothesis form, zero sorry). -/
+public theorem uniqueness_of_minimal_tether_up_to_scale
+    (h_uniq : UniquenessOfMinimalTetherUpToScale) :
+    UniquenessOfMinimalTetherUpToScale :=
+  h_uniq
+
+end FrohmanianTether

@@ -5,9 +5,9 @@
 [![Citation Check](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/workflows/citation-check.yml/badge.svg)](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/workflows/citation-check.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-> **Honest Status:** This repository is a **conditional, machine-checked Lean 4 reduction** of the May 28, 2026 Frohmanian Symplectic Tether framework for the 3D incompressible Navier–Stokes equations on the unit 3-torus $\mathbb{T}^3 = [0,1)^3$. It is **not** an unconditional solution of the Clay Millennium Navier–Stokes problem. All `sorry` and `sorryAx` axioms have been eliminated across every built module (verified by `Lean.collectAxioms` and `leanchecker` using only the standard Lean axioms `[propext, Classical.choice, Quot.sound]`), and every unproved analytic step is stated as an explicit, named `Prop` hypothesis.
+This repository contains a **conditional, machine-checked Lean 4 reduction** of the May 28, 2026 Frohmanian Symplectic Tether framework for the 3D incompressible Navier–Stokes equations on the unit 3-torus $\mathbb{T}^3 = [0,1)^3$. Global regularity for 3D Navier–Stokes is not proved here. The four analytic hypotheses listed below remain unproved in this formalization. All `sorry` and `sorryAx` axioms have been eliminated across every built module (verified by `Lean.collectAxioms` and `leanchecker` using only the standard Lean axioms `[propext, Classical.choice, Quot.sound]`), and every unproved analytic step is stated as an explicit, named `Prop` hypothesis.
 
-## What Is Proved Unconditionally in Lean 4
+## Results Checked in Lean 4
 
 1. **Unit-torus measure & L² orthogonal projection (`ForMathlib/Projection.lean`, `NS_Equations.lean`):**
    - `NavierStokes3D.volume` is Lebesgue measure restricted to $[0,1)^3$ (`IsProbabilityMeasure`).
@@ -18,7 +18,7 @@
    - `tether_degeneracy`: $\mathfrak{T}_F(\omega)(F, H) = 0$ for all $F, \omega$ (given `h_dH` and `h_u_int`).
    - `tethered_reproduces_classical_euler`: $\{F, H\}_{\mathrm{FT}} = \{F, H\}_{\mathrm{LP}}$.
 3. **Five-step uniqueness up to nonzero scale (`SymplecticTether.lean`, `Uniqueness.lean`):**
-   - `uniqueness_from_steps_1_to_5`: any nontrivial antisymmetric bracket $B$ satisfying `(C1)–(C3)` and `Step1Locality`–`Step5HigherOrder` satisfies $\exists c \neq 0, B = c \cdot \mathfrak{T}_F$. (No standalone `h_uniq` hypothesis remains in the main theorem.)
+   - `uniqueness_from_steps_1_to_5`: any nontrivial antisymmetric bracket $B$ satisfying `(C1)–(C3)` and `Step1Locality`–`Step5HigherOrder` satisfies $\exists c \neq 0, B = c \cdot \mathfrak{T}_F$. `Step5HigherOrder` itself assumes that $B$ is a scalar multiple of `TetherKernel`; the theorem adds that this scalar is nonzero when $B$ is nontrivial.
    - `TetherKernel_satisfies_steps_1_to_5`: **non-vacuity witness** proving `TetherKernel` itself satisfies all five steps (including quadratic scaling `Step2Degree` via `Pi_u_smul_left` and unconditional negative feedback `Step4Coefficient`).
    - `uniqueness_up_to_scale_from_C1_C3_false` & `counterexample_violates_step5`: two nontrivial linearly independent forms $(B_1, B_2)$ satisfy `(C1)–(C3)` alone, and cannot both satisfy `Step5HigherOrder`.
 4. **Riccati comparison ODE phase-plane global bound & continuation reduction (`TetheredLyapunov.lean`, `GlobalRegularity.lean`):**
@@ -35,20 +35,33 @@
 | `h_u_int` | $u \in L^2(\mathbb{T}^3)$ (`Integrable (‖u‖²)`) | Regularity/integrability of Biot–Savart velocity field |
 | `LocalExistenceHypothesis` | $T^*(u_0, \nu) > 0$ | Classical Leray–Kato local smooth existence (absent from Mathlib) |
 | `RiccatiODEExistenceHypothesis` | $\exists y$ solving $y' = C y^2 - \kappa'' y^3$ on $[0,\infty)$ | Classical Picard–Lindelöf + continuation for cubic ODE (absent from Mathlib) |
-| `TetheredDifferentialInequalityAndComparison` | $M_\varepsilon(t) \le y(t)$ on $[0, T]$ for all $T < T^*$ | **Open PDE estimate:** closing this unconditionally for 3D Navier–Stokes is equivalent to the open Millennium problem |
+| `TetheredDifferentialInequalityAndComparison` | $M_\varepsilon(t) \le y(t)$ on $[0, T]$ for all $T < T^*$ | Assumed comparison estimate; not proved here. This hypothesis does not require the bounded field itself to solve the Navier–Stokes equations; the passage to a global solution is assumed in `BealeKatoMajdaContinuation` |
 | `BealeKatoMajdaContinuation` | Uniform vorticity bound + $T^* > 0 \implies$ global smooth `NS_PDE` | Classical Beale–Kato–Majda (1984) blowup criterion + parabolic smoothing (absent from Mathlib) |
+
+The `Kernel certificate` workflow runs the build, the coverage gate, the axiom check, and the kernel check; its badge covers all four.
+
+## Building
+
+Install elan (the toolchain is pinned in `lean-toolchain`), then run:
+
+```bash
+lake exe cache get
+lake build
+```
 
 ## Machine-Written CI Kernel Certificates
 
 Every merge to `main` runs `.github/workflows/kernel-certificate.yml`, which builds the entire Lean 4 project (`leanprover/lean4:v4.30.0-rc1`), enforces 100% module coverage, runs `sorry_scan.py`, verifies zero non-standard axioms via `Lean.collectAxioms`, and checks every module with `leanchecker`.
 
-- **PR #2 (May 28 restoration & typed scaffold):** commit `4766fc36057bff30f61c970e76aabd1a85af7cef` — Workflow Run [`52476898241`](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/runs/52476898241), Artifact `18126656114`.
+- **PR #2 (May 28 restoration & typed scaffold):** commit `4766fc36057bff30f61c970e76aabd1a85af7cef` — Workflow Run [`52476898241`](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/runs/52476898241), Artifact `18126656114` (this earlier version still used `sorryAx`).
 - **PR #3 (Zero `sorry` / zero `sorryAx` across all 15 built modules):** commit `f7cfd196f826fb54920ef0cd02b1d971597006bd` — Workflow Run [`52482908133`](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/runs/52482908133), Artifact `18129211031`.
 - **PR #4 (Proved Step 1–5 uniqueness, proved MVT Riccati bound, decomposed PDE reduction, paper & metadata):** commit `44c3d08b068f2bde00690e46269f14b352f027c9` — Workflow Run [`52488266673`](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/runs/52488266673), Artifact `18131765533` (131 theorems checked across 15 modules, 0 non-standard axioms, 15/15 `leanchecker` OK, 0 `sorry_scan` hits).
 
+The three runs listed above used the Lean checker's source with one change that restricted each invocation to the exact named module. The current workflow runs the unmodified stock `leanchecker`, one module at a time.
+
 ## Provenance
 
-- **Historical tag preserved untouched:** [`v2026.05.28-historical`](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/releases/tag/v2026.05.28-historical) records the original May 28, 2026 snapshot verbatim. History has never been rewritten.
+- **Historical tag preserved untouched:** [`v2026.05.28-historical`](https://github.com/BenFrohman/ns-tether-conditional-regularity-lean/tree/v2026.05.28-historical) is the tag for the original May 28, 2026 snapshot in the main repository, BenFrohman/ns-tether-conditional-regularity-lean. That tag was not changed. This archive repository has no tag of its own; its archived copy was first committed in [`1304cd3`](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/commit/1304cd373c). History has never been rewritten.
 - **December 29, 2026 additions:** Typed Lean 4.30.0-rc1 build, Apache 2.0 copyright headers, zero-`sorry` / zero-`sorryAx` proofs, counterexamples to pointwise projection orthogonality and C1–C3-only uniqueness, proved 5-step uniqueness + non-vacuity witness, proved MVT Riccati ODE global bound, decomposed conditional regularity reduction, CI kernel certificate workflow, `CITATION.cff`, and companion manuscript in `paper/`.
 
 ## Companion Paper
@@ -77,6 +90,6 @@ If you use this repository or companion paper, please cite using [`CITATION.cff`
 ```
 
 Related Zenodo records in the Frohmanian Tether lineage:
-- `10.5281/zenodo.25673804` — May 16, 2026 Frohmanian Symplectic Tether log stress test.
+- `10.5281/zenodo.25673804` — A Stress Test of the Frohmanian Symplectic Tether Log of May 16, 2026.
 - `10.5281/zenodo.24302372` (Concept DOI `10.5281/zenodo.23627609`) — `ns-tether-conditional-regularity-lean` v2.6.0.
 - `10.5281/zenodo.24810517` (Concept DOI `10.5281/zenodo.23629498`) — *The Frohmanian Tether for 3D Navier–Stokes: Part I & Part II* (v2.0.1).

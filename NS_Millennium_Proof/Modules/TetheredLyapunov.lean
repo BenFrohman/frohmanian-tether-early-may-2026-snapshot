@@ -11,6 +11,10 @@ public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 public import NS_Millennium_Proof.Modules.IndependentMajorant
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import NS_Millennium_Proof.Modules.SymplecticTether
+public import NS_Millennium_Proof.Modules.ArnoldGeometric
+public import NS_Millennium_Proof.Modules.NS_Equations
 
 /-!
 # NS_Millennium_Proof.Modules.TetheredLyapunov
@@ -21,7 +25,7 @@ Proved MVT Riccati phase-plane global bound and decomposed conditional regularit
 namespace TetheredLyapunov
 noncomputable section
 
-open NavierStokes3D FrohmanianTether IndependentMajorant
+open NavierStokes3D ArnoldGeometric FrohmanianTether IndependentMajorant
 
 /-! ## Component 1: Riccati Comparison ODE and Proved Phase-Plane Global Bound -/
 
@@ -254,5 +258,78 @@ public theorem global_regularity
   rcases h_cond with ⟨ε, C, κ'', Mε0, hC, hκ, hM0, h_local, h_ode_ex, h_cmp, h_bkm⟩
   exact global_regularity_from_components u₀ ν ε C κ'' Mε0 hC hκ hM0 h_local h_ode_ex h_cmp h_bkm
 
+/-! ## Preserved declarations from the earlier conditional formulation -/
+
+
+/-! ## Mollifier and Regularization -/
+
+-- Classical mollifier kernel (standard, compact support, integral 1). Black-box classical.
+/-- Standard Gaussian mollifier kernel on `T3`. -/
+public def StandardMollifier (ε : ℝ) : T3 → ℝ :=
+  fun x => (1 / ε^3) * Real.exp (-(‖x‖^2) / ε^2)
+
+/-- Mollified vorticity via convolution on the unit torus. -/
+public def MollifiedVorticity (ω : ℝ → VorticityField) (ε : ℝ) (t : ℝ) : VorticityField :=
+  fun x => ∫ y, StandardMollifier ε (x - y) • ω t y ∂(NavierStokes3D.volume)
+
+/-- Mollified sup-norm proxy `M_ε(t) = sup_x ‖ω_ε(t, x)‖`. -/
+public def MollifiedSupNorm (ω : ℝ → VorticityField) (ε : ℝ) (t : ℝ) : ℝ :=
+  ⨆ x, ‖MollifiedVorticity ω ε t x‖
+
+/-! ## Auxiliary Enstrophy Accumulation Field -/
+
+public def EnstrophyAccumulation (_u : ℝ → VelocityField) (ω : ℝ → VorticityField) : ℝ → T3 → ℝ :=
+  fun t x => ∫ s in Set.Icc (0 : ℝ) t, ‖ω s x‖^2
+/-- Named Prop: differential inequality for `M_ε(t)` after tether + Hölder/Sobolev/Young absorption. -/
+public def DifferentialInequalityAfterTetherAndAbsorption
+    (C κ'' ε : ℝ) (ω : ℝ → VorticityField) : Prop :=
+  ∀ t ≥ 0,
+    deriv (MollifiedSupNorm ω ε) t ≤
+      C * (MollifiedSupNorm ω ε t)^2 - κ'' * (MollifiedSupNorm ω ε t)^3
+
+public theorem differential_inequality_after_tether_and_absorption
+    (C κ'' ε : ℝ) (ω : ℝ → VorticityField)
+    (h_ineq : DifferentialInequalityAfterTetherAndAbsorption C κ'' ε ω) :
+    DifferentialInequalityAfterTetherAndAbsorption C κ'' ε ω :=
+  h_ineq
+
+/-- Named Prop: phase-plane global bound for the Riccati majorant ODE `y' = C y² - κ'' y³`. -/
+public def ComparisonMajorantGlobalBound (C κ'' y0 : ℝ) : Prop :=
+  0 < C → 0 < κ'' → 0 ≤ y0 →
+    ∃ Y : ℝ, ∀ t ≥ 0, 0 ≤ ComparisonODE C κ'' y0 t ∧ ComparisonODE C κ'' y0 t ≤ Y
+
+/-- Named Prop: Lemma 3.1 non-circular continuation on `[0, T*)`. -/
+public def Lemma31UniformBoundAndContinuation
+    (u₀ : VelocityField) (ν : ℝ) (Mε0 C κ'' : ℝ) : Prop :=
+  (∀ x, div u₀ x = 0) →
+  ContDiff ℝ ⊤ u₀ →
+  0 < C → 0 < κ'' → 0 ≤ Mε0 →
+    ∃ Y : ℝ, ∀ T : ℝ, 0 ≤ T → T < NavierStokes3D.Tstar u₀ ν →
+      ∀ t ∈ Set.Icc 0 T, ComparisonODE C κ'' Mε0 t ≤ Y
+
+public theorem lemma_3_1_uniform_bound_and_continuation
+    (u₀ : VelocityField) (ν : ℝ)
+    (h_divfree : ∀ x, div u₀ x = 0)
+    (h_smooth : ContDiff ℝ ⊤ u₀)
+    (Mε0 C κ'' : ℝ) (hC : 0 < C) (hκ : 0 < κ'') (hM : 0 ≤ Mε0)
+    (h_lemma31 : Lemma31UniformBoundAndContinuation u₀ ν Mε0 C κ'') :
+    ∃ Y : ℝ, ∀ T : ℝ, 0 ≤ T → T < NavierStokes3D.Tstar u₀ ν →
+      ∀ t ∈ Set.Icc 0 T, ComparisonODE C κ'' Mε0 t ≤ Y :=
+  h_lemma31 h_divfree h_smooth hC hκ hM
+
+/-! ## Global Regularity as Conditional Corollary (Explicit Named Hypothesis) -/
+
+/-- Named Prop for Layer-2 global regularity from local existence, tethered Lyapunov
+    differential inequality, independent majorant ODE, BKM criterion, and parabolic regularity. -/
+public def GlobalRegularityFromTetheredMajorant (u₀ : VelocityField) (ν : ℝ) : Prop :=
+  (∀ x, div u₀ x = 0) →
+  ContDiff ℝ ⊤ u₀ →
+  MeasureTheory.MemLp u₀ 2 NavierStokes3D.volume →
+  ν > 0 →
+  ∃ (u : ℝ → VelocityField) (p : ℝ → PressureField),
+    NS_PDE u p ν ∧
+    u 0 = u₀ ∧
+    (∀ t ≥ 0, ContDiff ℝ ⊤ (u t)) ∧
+    (∀ t ≥ 0, ∀ x, div (u t) x = 0)
 end
 end TetheredLyapunov

@@ -26,7 +26,7 @@ keywords:
   - conditional regularity
 references:
   - type: software
-    title: "ns-tether-conditional-regularity-lean (v2.6.0)"
+    title: "A Conditional Reduction of 3D Navier-Stokes Regularity to a Uniform Vorticity Bound: Lean 4 Formalization (v2.6.0)"
     authors:
       - family-names: Frohman
         given-names: Benjamin Stanley
@@ -45,8 +45,8 @@ references:
       - type: doi
         value: "10.5281/zenodo.24810517"
         description: "Version 2.0.1 DOI (Concept DOI: 10.5281/zenodo.23629498)"
-  - type: data
-    title: "May 16, 2026 Frohmanian Symplectic Tether Log Stress Test"
+  - type: article
+    title: "A Stress Test of the Frohmanian Symplectic Tether Log of May 16, 2026"
     authors:
       - family-names: Frohman
         given-names: Benjamin Stanley

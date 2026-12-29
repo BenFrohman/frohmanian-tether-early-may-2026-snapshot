@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Benjamin Stanley Frohman
+-/
+
 module
 
 public import NS_Millennium_Proof.Modules.SymplecticTether
@@ -5,7 +11,7 @@ public import NS_Millennium_Proof.Modules.SymplecticTether
 /-!
 # Independent Comparison Majorant (ported from the clean low-sorry folder ns_lean_local_clean)
 
-This module contains the pure ODE majorant and the finite-subinterval 
+This module contains the pure ODE majorant and the finite-subinterval
 control argument (the key non-circularity fix).
 
 The comparison y(t) is completely independent of the NS solution.

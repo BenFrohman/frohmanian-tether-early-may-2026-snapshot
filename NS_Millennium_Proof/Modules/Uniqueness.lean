@@ -2,48 +2,42 @@
 Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benjamin Stanley Frohman
-
-This file is part of the Lean 4 formalization of the Frohmanian Symplectic Tether Theorem.
-
-See the root document `LaTeX_Lean_Relationship.md` (especially the mapping table in §3)
-for the precise correspondence between this module and the May 31 2026 LaTeX manuscript
-+ the three source documents.
-
-This module is the dedicated home for all uniqueness arguments in the development.
-
-## Distinction Between This File and the Skeleton
-
-- `Uniqueness.lean` (this file) = the actual proofs and lemmas.
-- `Skeleton/UniquenessOverview.lean` = the high-level logical narrative skeleton
-  that declares *what* must be proved, why it matters, and how it connects to
-  the paper sections and the future Metriplectic extension. It mirrors the style
-  of `Skeleton/PaperOverview.lean`.
-
-Referees can read the skeleton first for orientation, then come here for the details.
-
-## Scope of Uniqueness Claims
-
-This module will eventually contain two distinct uniqueness results:
-
-1. **Uniqueness of the Frohmanian Symplectic Tether itself** (the 5-step canonicity
-   proof that 𝔗_F is the unique minimal bilinear antisymmetric correction satisfying
-   the axioms derived from the unmodified 3D incompressible Navier-Stokes vorticity
-   transport equation). This is the core novel geometric contribution.
-
-2. **Uniqueness of global regular solutions** (once the Metriplectic extension and
-   the associated conjecture are introduced after the current proof is accepted as
-   "true"). This will be a future, clearly separated development.
-
-During the current phase the detailed 5-step lemmas still live inside
-`SymplecticTether.lean` (for development convenience while the Jacobi crack is
-being completed). This file provides the clean public interface and will become
-the permanent home once the proofs are fully polished.
 -/
 
 module
 
 public import NS_Millennium_Proof.Modules.SymplecticTether
 public import NS_Millennium_Proof.Modules.Assumptions
+
+/-!
+# NS_Millennium_Proof.Modules.Uniqueness
+
+This file is part of the Lean 4 formalization of the Frohmanian Symplectic Tether Theorem.
+See the root document `LaTeX_Lean_Relationship.md` (especially the mapping table in §3)
+for the precise correspondence between this module and the May 31 2026 LaTeX manuscript
++ the three source documents.
+This module is the dedicated home for all uniqueness arguments in the development.
+## Distinction Between This File and the Skeleton
+- `Uniqueness.lean` (this file) = the actual proofs and lemmas.
+- `Skeleton/UniquenessOverview.lean` = the high-level logical narrative skeleton
+  that declares *what* must be proved, why it matters, and how it connects to
+  the paper sections and the future Metriplectic extension. It mirrors the style
+  of `Skeleton/PaperOverview.lean`.
+Referees can read the skeleton first for orientation, then come here for the details.
+## Scope of Uniqueness Claims
+This module will eventually contain two distinct uniqueness results:
+1. **Uniqueness of the Frohmanian Symplectic Tether itself** (the 5-step canonicity
+   proof that 𝔗_F is the unique minimal bilinear antisymmetric correction satisfying
+   the axioms derived from the unmodified 3D incompressible Navier-Stokes vorticity
+   transport equation). This is the core novel geometric contribution.
+2. **Uniqueness of global regular solutions** (once the Metriplectic extension and
+   the associated conjecture are introduced after the current proof is accepted as
+   "true"). This will be a future, clearly separated development.
+During the current phase the detailed 5-step lemmas still live inside
+`SymplecticTether.lean` (for development convenience while the Jacobi crack is
+being completed). This file provides the clean public interface and will become
+the permanent home once the proofs are fully polished.
+-/
 
 namespace FrohmanianTether
 

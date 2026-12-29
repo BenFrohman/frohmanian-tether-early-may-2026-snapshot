@@ -2,22 +2,22 @@
 Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benjamin Stanley Frohman
-
-This file is part of the Lean 4 formalization of the Frohmanian Symplectic Tether Theorem.
-
-See the root document `LaTeX_Lean_Relationship.md` §3 (mapping table) and §5 (Future Extension)
-for the precise correspondence with the May 31 2026 LaTeX manuscript.
-
-This is the **high-level logical skeleton** for all uniqueness arguments.
-
-It is deliberately distinct from `Modules/Uniqueness.lean` (the implementation file
-that contains the actual proofs and lemmas). This file plays the same role for
-uniqueness that `Skeleton/PaperOverview.lean` plays for the overall proof.
-
-Referees and collaborators should read this file first for orientation.
 -/
 
 module
+
+/-!
+# NS_Millennium_Proof.Skeleton.UniquenessOverview
+
+This file is part of the Lean 4 formalization of the Frohmanian Symplectic Tether Theorem.
+See the root document `LaTeX_Lean_Relationship.md` §3 (mapping table) and §5 (Future Extension)
+for the precise correspondence with the May 31 2026 LaTeX manuscript.
+This is the **high-level logical skeleton** for all uniqueness arguments.
+It is deliberately distinct from `Modules/Uniqueness.lean` (the implementation file
+that contains the actual proofs and lemmas). This file plays the same role for
+uniqueness that `Skeleton/PaperOverview.lean` plays for the overall proof.
+Referees and collaborators should read this file first for orientation.
+-/
 
 namespace FrohmanianTether.Skeleton
 

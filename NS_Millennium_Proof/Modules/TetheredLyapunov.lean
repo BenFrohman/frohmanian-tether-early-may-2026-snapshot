@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Benjamin Stanley Frohman
+-/
+
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Exp
@@ -26,6 +32,12 @@ Dynamic living: see the Visual Portal and living_pde_visuals.py (majorant phase-
 -- Layer 2 analytic independent majorant as forced corollary, with local energy on [0,T),
 -- the 5 explicit derivation steps of key_differential_inequality, and Riccati phase-plane)
 -- lives at: mermaid/two_layer_may20_architecture.mmd (repo root).
+-/
+
+/-!
+# NS_Millennium_Proof.Modules.TetheredLyapunov
+
+Machine-checked Lean 4 module.
 -/
 
 universe u

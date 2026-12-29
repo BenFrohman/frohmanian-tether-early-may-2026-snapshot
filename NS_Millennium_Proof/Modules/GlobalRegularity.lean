@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Benjamin Stanley Frohman
+-/
+
 module
 
 public import NS_Millennium_Proof.Modules.SymplecticTether
@@ -35,7 +41,8 @@ public import Mathlib.Analysis.Calculus.ContDiff.Basic  -- for ContDiff ℝ ⊤ 
 -- Cross-ref: all prior reference blocks (especially §5 module hygiene and the GlobalRegularity
 -- cleanup that removed the last hard errors) are still in force.
 
-/-! # Global Regularity: Final Integration and the Frohmanian Symplectic Tether Theorem
+/-!
+ # Global Regularity: Final Integration and the Frohmanian Symplectic Tether Theorem
 
 This module assembles everything and states the main theorem exactly as
 formulated in the audited LaTeX (including the three parts of Theorem 2.1

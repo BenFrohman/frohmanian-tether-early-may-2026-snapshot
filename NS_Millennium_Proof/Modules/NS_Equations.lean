@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Benjamin Stanley Frohman
+-/
+
 module
 
 public import Mathlib
@@ -11,6 +17,12 @@ public import Mathlib.Data.ENNReal.Basic
 public import Mathlib.Data.Set.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
+/-!
+# NS_Millennium_Proof.Modules.NS_Equations
+
+Machine-checked Lean 4 module.
+-/
 
 open ENNReal  -- brings ⊤ into scope for ENNReal comparisons (needed for integral < ⊤)
 

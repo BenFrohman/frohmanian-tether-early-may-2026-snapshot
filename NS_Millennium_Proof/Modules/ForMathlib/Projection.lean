@@ -1,8 +1,20 @@
+/-
+Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Benjamin Stanley Frohman
+-/
+
 module
 
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import NS_Millennium_Proof.Modules.NS_Equations
 import NS_Millennium_Proof.Modules.ArnoldGeometric
+
+/-!
+# NS_Millennium_Proof.Modules.ForMathlib.Projection
+
+Machine-checked Lean 4 module.
+-/
 
 open InnerProductSpace  -- for inner and related instances on EuclideanSpace in this pin
 open ArnoldGeometric (pairing)  -- only bring the classical vector pairing we need; avoids pulling in non-public names like FunctionalDerivative

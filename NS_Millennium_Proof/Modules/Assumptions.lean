@@ -2,48 +2,43 @@
 Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benjamin Stanley Frohman
-
-This file is part of the Lean 4 formalization of the Frohmanian Symplectic Tether Theorem.
-
-See the root document `LaTeX_Lean_Relationship.md` (especially Sections 2–6)
-for the precise correspondence between this module and the May 31 2026 LaTeX manuscript
-+ the three source documents.
-
-This module is the single centralized, auditable home for every intentional axiom
-used in the entire development.
-
-## Clay Submission Posture (Mandatory Reading for Referees)
-
-The Frohmanian Symplectic Tether formalization follows the strictest possible
-discipline on axioms:
-
-- **Zero intentional axioms** are used in the novel geometric core
-  (the Tether construction 𝔗_F, the 5-step canonicity/uniqueness proof,
-   the explicit 9-term Jacobi identity + Chevalley–Eilenberg 2-cocycle closure,
-   degeneracy on the mollified sup-norm proxy, invariance under SDiff(T³),
-   and the non-circular two-layer global regularity corollary).
-
-- All classical supporting facts (local existence, Beale–Kato–Majda criterion,
-   Calderón–Zygmund estimates, Gagliardo–Nirenberg interpolation, parabolic
-   regularity, etc.) are treated as documented black boxes. They are either
-   imported from mathlib4 or stated as lemmas with explicit `sorry` + citation
-   during development. They are **never** declared as axioms.
-
-- Any future intentional axiom (for example, a deep unique-continuation property
-  that has not yet been formalized in mathlib) will be added here only after
-  written justification in both the LaTeX manuscript and this file, and only
-  when it is genuinely required for a conditional result.
-
-This file exists so that a Clay referee can read **one** short file and know
-exactly the complete, minimal list of everything that was assumed rather than proved.
-
-See also `Blueprint.md` (Validation and Trust Strategy + Classical vs Novel Separation)
-and the four living audit checklists.
 -/
 
 module
 
 public import Mathlib.Logic.Basic   -- for minimal Prop infrastructure if needed
+
+/-!
+# NS_Millennium_Proof.Modules.Assumptions
+
+This file is part of the Lean 4 formalization of the Frohmanian Symplectic Tether Theorem.
+See the root document `LaTeX_Lean_Relationship.md` (especially Sections 2–6)
+for the precise correspondence between this module and the May 31 2026 LaTeX manuscript
++ the three source documents.
+This module is the single centralized, auditable home for every intentional axiom
+used in the entire development.
+## Clay Submission Posture (Mandatory Reading for Referees)
+The Frohmanian Symplectic Tether formalization follows the strictest possible
+discipline on axioms:
+- **Zero intentional axioms** are used in the novel geometric core
+  (the Tether construction 𝔗_F, the 5-step canonicity/uniqueness proof,
+   the explicit 9-term Jacobi identity + Chevalley–Eilenberg 2-cocycle closure,
+   degeneracy on the mollified sup-norm proxy, invariance under SDiff(T³),
+   and the non-circular two-layer global regularity corollary).
+- All classical supporting facts (local existence, Beale–Kato–Majda criterion,
+   Calderón–Zygmund estimates, Gagliardo–Nirenberg interpolation, parabolic
+   regularity, etc.) are treated as documented black boxes. They are either
+   imported from mathlib4 or stated as lemmas with explicit `sorry` + citation
+   during development. They are **never** declared as axioms.
+- Any future intentional axiom (for example, a deep unique-continuation property
+  that has not yet been formalized in mathlib) will be added here only after
+  written justification in both the LaTeX manuscript and this file, and only
+  when it is genuinely required for a conditional result.
+This file exists so that a Clay referee can read **one** short file and know
+exactly the complete, minimal list of everything that was assumed rather than proved.
+See also `Blueprint.md` (Validation and Trust Strategy + Classical vs Novel Separation)
+and the four living audit checklists.
+-/
 
 namespace FrohmanianTether
 

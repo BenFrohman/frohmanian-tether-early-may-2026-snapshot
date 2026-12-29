@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 Benjamin Stanley Frohman. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Benjamin Stanley Frohman
+-/
+
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -7,6 +13,12 @@ public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import NS_Millennium_Proof.Modules.NS_Equations
 public import NS_Millennium_Proof.Modules.ArnoldGeometric
 public import NS_Millennium_Proof.Modules.ForMathlib.Projection
+
+/-!
+# NS_Millennium_Proof.Modules.SymplecticTether
+
+Machine-checked Lean 4 module.
+-/
 
 universe u
 

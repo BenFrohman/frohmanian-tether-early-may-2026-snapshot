@@ -41,3 +41,7 @@ set_option linter.unusedVariables false
 @[default_target]
 lean_lib Modules where
   roots := #[`Modules.GlobalRegularity]
+
+@[default_target]
+lean_lib Semantics where
+  roots := #[`Semantics]

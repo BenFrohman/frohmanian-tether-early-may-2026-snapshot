@@ -40,6 +40,10 @@ This repository contains a **conditional, machine-checked Lean 4 reduction** of 
 
 The `Kernel certificate` workflow runs the build, the coverage gate, the axiom check, and the kernel check; its badge covers all four.
 
+## Draft correspondence with the paper
+
+[Semantics.lean](Semantics.lean) contains a draft transcription of the paper's conditional main claim and proves it equivalent to the main Lean theorem. This transcription is pending author approval. See [TRUTH_GATE.md](TRUTH_GATE.md); run `bash scripts/verify-lock.sh` to check it.
+
 ## Building
 
 Install elan (the toolchain is pinned in `lean-toolchain`), then run:
@@ -56,6 +60,8 @@ Every merge to `main` runs `.github/workflows/kernel-certificate.yml`, which bui
 - **PR #2 (May 28 restoration & typed scaffold):** commit `4766fc36057bff30f61c970e76aabd1a85af7cef` — Workflow Run [`52476898241`](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/runs/52476898241), Artifact `18126656114` (this earlier version still used `sorryAx`).
 - **PR #3 (Zero `sorry` / zero `sorryAx` across all 15 built modules):** commit `f7cfd196f826fb54920ef0cd02b1d971597006bd` — Workflow Run [`52482908133`](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/runs/52482908133), Artifact `18129211031`.
 - **PR #4 (Proved Step 1–5 uniqueness, proved MVT Riccati bound, decomposed PDE reduction, paper & metadata):** commit `44c3d08b068f2bde00690e46269f14b352f027c9` — Workflow Run [`52488266673`](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/runs/52488266673), Artifact `18131765533` (131 theorems checked across 15 modules, 0 non-standard axioms, 15/15 `leanchecker` OK, 0 `sorry_scan` hits).
+
+Those three earlier certificate runs also skipped four built modules in the axiom audit without failing: `NS_Millennium_Proof.Definitions.FrohmanianTether`, `NS_Millennium_Proof.Skeleton.PaperOverview`, `NS_Millennium_Proof.Skeleton.UniquenessOverview`, and `NS_Millennium_Proof.Widgets.TetheredNullifier`. Those modules were still checked by the kernel checker in those runs. The current workflow audits all built modules and fails if any listed module is missing.
 
 The three runs listed above used the Lean checker's source with one change that restricted each invocation to the exact named module. The current workflow runs the unmodified stock `leanchecker`, one module at a time.
 

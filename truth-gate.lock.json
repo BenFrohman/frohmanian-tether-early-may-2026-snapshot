@@ -1,0 +1,12 @@
+{
+  "formal_claim_sha256": "af326c518ee31c5e0ffa94ebfcc0fab2a4969008a77351becaa43cf261b4cc19",
+  "paper_claim_sha256": "9060fbb139de4f467e36fe5a67dabd05caf0fc7695461dc8222d7dc74ebcec3a",
+  "semantics_file_sha256": "1c46016451ae735c9bd90ffda8769631bf3be9a0ebb05f99a2da16a15fef8531",
+  "paper": "paper/Frohmanian_Symplectic_Tether_Conditional_Reduction.tex",
+  "paper_sha256": "508b3cc9a678ee8ef09a6642d0ec7a6b124bf580335566535b11b8b06bcb5f7e",
+  "toolchain": "leanprover/lean4:v4.30.0-rc1",
+  "commit": "6b643c1674f94979b058ccf8a5ea4a831870c1b5",
+  "commit_role": "base commit from which this draft transcription was prepared",
+  "status": "PENDING AUTHOR APPROVAL",
+  "approver": null
+}

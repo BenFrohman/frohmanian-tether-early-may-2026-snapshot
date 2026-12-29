@@ -48,6 +48,11 @@ jobs:
           import Lean
           import NS_Millennium_Proof
           import Modules.GlobalRegularity
+          import Semantics
+          import NS_Millennium_Proof.Definitions.FrohmanianTether
+          import NS_Millennium_Proof.Skeleton.PaperOverview
+          import NS_Millennium_Proof.Skeleton.UniquenessOverview
+          import NS_Millennium_Proof.Widgets.TetheredNullifier
 
           open Lean
 
@@ -59,6 +64,7 @@ jobs:
               NameSet.empty.insert `propext |>.insert `Classical.choice |>.insert `Quot.sound
             let mods := #[
               `Modules.GlobalRegularity,
+              `Semantics,
               `NS_Millennium_Proof,
               `NS_Millennium_Proof.Definitions.FrohmanianTether,
               `NS_Millennium_Proof.Modules.ArnoldGeometric,
@@ -77,7 +83,7 @@ jobs:
             let mut total := 0
             let mut bad := 0
             for m in mods do
-              let some idx := env.getModuleIdx? m | continue
+              let some idx := env.getModuleIdx? m | throwError s!"missing module {m}"
               let consts := env.header.moduleData[idx.toNat]!.constNames
               for c in consts do
                 if let some (.thmInfo _) := env.find? c then

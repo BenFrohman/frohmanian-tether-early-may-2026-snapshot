@@ -55,7 +55,7 @@ def current():
     formal = declaration(code, "def", "formal_claim")
     paper = declaration(code, "def", "paper_claim")
     corr = declaration(code, "theorem", "intended_correspondence")
-    if re.search(r"\b(formal_claim|intended_correspondence|frohmanian_symplectic_tether_theorem|frohmanian_tether_theorem)\b", paper):
+    if re.search(r"\b(formal_claim|intended_correspondence|frohmanian_symplectic_tether_theorem|frohmanian_tether_theorem|frohmanian_symplectic_tether_conditional_theorem|frohmanian_tether_conditional_theorem)\b", paper):
         fail("paper_claim references the formal claim or main theorem")
     if paper.split(":=", 1)[1].strip() == formal.split(":=", 1)[1].strip():
         fail("paper_claim duplicates formal_claim")

@@ -50,10 +50,10 @@ def formal_claim : Prop :=
 DRAFT — PENDING AUTHOR APPROVAL.
 
 Paper: paper/Frohmanian_Symplectic_Tether_Conditional_Reduction.tex
-Paper SHA-256: 508b3cc9a678ee8ef09a6642d0ec7a6b124bf580335566535b11b8b06bcb5f7e
+Paper SHA-256: 0a597a668c841ceb5f0aa883fd68c110ab9cfc3e4ef071794500674279c194d2
 
 BEGIN VERBATIM QUOTE 1 (page 1, Abstract)
-Under \protect\code{h_dH} and \protect\code{h_u_int}, the tether kernel vanishes against kinetic energy and the tethered bracket agrees with the classical Euler bracket on kinetic energy. Uniqueness up to a nonzero scalar follows when Step 5 is assumed: Step 5 states directly that the candidate form is a scalar multiple of the tether kernel.
+Under \protect\code{h_dH} and \protect\code{h_u_int}, the tether kernel vanishes against kinetic energy and the tethered bracket agrees with the classical Euler bracket on kinetic energy. Uniqueness up to a nonzero scalar follows when Step 5 is assumed: Step 5, as formalized in the later development, assumes that the candidate form is a scalar multiple of the tether kernel; this is an assumption added by that formalization and is not the author's original Step 5.
 END VERBATIM QUOTE 1
 
 BEGIN VERBATIM QUOTE 2 (page 1, Abstract)
@@ -67,7 +67,7 @@ END VERBATIM QUOTE 3
 Section 2.3, Theorem 2.1 states the uniqueness implication; Section 3, Table 1 expands the hypotheses.
 
 This transcription expands the named hypotheses into mathematical conditions.
-Caveat 1: Step 5 directly assumes that B is some scalar multiple of the tether kernel.
+Caveat 1: Our assumption, not Ben's original Step 5: Step5HigherOrder directly assumes that B is some scalar multiple of the tether kernel.
 Caveat 2: The comparison hypothesis only asserts that some field is bounded on each
 finite interval; it does not require that field to solve the Navier–Stokes equations.
 -/
@@ -135,7 +135,7 @@ def paper_claim : Prop :=
       (∀ F ω, B ω F ArnoldGeometric.KineticEnergyHamiltonian = 0) →
       -- Step 4: coefficient
       (∀ F ω, B ω F F ≤ 0) →
-      -- Step 5: B is assumed from the outset to be a multiple of the tether kernel
+      -- Step 5, our added assumption (not Ben's original Step 5): B is a multiple of the tether kernel
       (∃ c : ℝ, ∀ ω F G, B ω F G = c * FrohmanianTether.TetherKernel ω F G) →
       ∃ c : ℝ, c ≠ 0 ∧ ∀ ω F G, B ω F G = c * K ω F G) ∧
     -- Global smooth, divergence-free solution for each admissible initial field.
@@ -197,13 +197,14 @@ theorem intended_correspondence : formal_claim ↔ paper_claim := by
 theorem formal_claim_proved : formal_claim := by
   unfold formal_claim
   intro hd hi hc
-  exact GlobalRegularity.frohmanian_symplectic_tether_theorem hd hi hc
+  exact GlobalRegularity.frohmanian_symplectic_tether_conditional_theorem hd hi hc
 
 /-- The transcribed paper statement, obtained through the correspondence. -/
 theorem paper_claim_proved : paper_claim :=
   intended_correspondence.mp formal_claim_proved
 
-/-- Disclosed caveat 1: Step 5 itself assumes that the candidate is a multiple of the kernel. -/
+/-- Disclosed caveat 1: OUR ASSUMPTION, added by the later formalization, not Ben's original Step 5.
+    Step5HigherOrder assumes that the candidate is a multiple of the kernel. -/
 theorem step5_assumes_multiple
     (B : ArnoldGeometric.CoadjointOrbit → FrohmanianTether.Functional → FrohmanianTether.Functional → ℝ) :
     FrohmanianTether.Step5HigherOrder B ↔

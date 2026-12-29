@@ -1,0 +1,184 @@
+{
+  "repository": "BenFrohman/ns-tether-conditional-regularity-lean",
+  "tag": "v2026.05.28-historical",
+  "commit": "b54ec8fe893db8edb4799d2eb4c97c28f948837c",
+  "files": {
+    "Blueprint.md": {
+      "git_blob": "5b784d4c9d2ee668ca8c61a2eb32a03f84b23dd2",
+      "sha256": "25643cec13ffa383132aafc1c1ec79cb9e30a4aa61bd2dbaf7a6e7caa18f7225"
+    },
+    "ForMathlib/NS/Tether.lean": {
+      "git_blob": "2588737e3e59158c740e108952cf17ddf6776457",
+      "sha256": "e7f2e8b867854c54b77bcddca23e99ca1156ca5397e57b38cf5b119cfee02ce9"
+    },
+    "Modules/AnalyticEstimates.lean": {
+      "git_blob": "b11c06844dda0cca5d225525f21caff10d29860c",
+      "sha256": "c8fdea7924a598d10f128fdd6edf23edda3eff05c7551503ca939a11abf606af"
+    },
+    "Modules/ArnoldGeometric.lean": {
+      "git_blob": "2da6ffbd02d6b20c2e0af21f9221c8f0e7ce8d2f",
+      "sha256": "7e27c0c5d5abe59a12a209b9a349689af35d47b76ee72996aec0a1fb664b9021"
+    },
+    "Modules/DataStructures.lean": {
+      "git_blob": "32a8078eb2cedf1dd6712d991694124782ebec42",
+      "sha256": "52feeb7acb4a64be114a9efeb69cf2ac6a5ce0829c901de4079cdfbf98c3b622"
+    },
+    "Modules/GlobalRegularity.lean": {
+      "git_blob": "61e17e4103a817420edde8e2f836bb97939136cf",
+      "sha256": "1c8c933da618568b9ff24aab8d066d486241b9cd0f50a9c1fc70cb55323d1a79"
+    },
+    "Modules/IndependentMajorant.lean": {
+      "git_blob": "e1445a41b3e09042ce2a18783b526f8eb533ad82",
+      "sha256": "4bd4cb3a1f87e568293e4a28bcf401c00cc16e23215b301ec2ac1b4cff980d18"
+    },
+    "Modules/NS_Equations.lean": {
+      "git_blob": "d1af23acd25f01b2ec3daa0dfefbb7073efad131",
+      "sha256": "47ca7adc19142760ba43e5065ecc50f90c85f2e486a9f94ad8cc11ad139b5c7f"
+    },
+    "Modules/SymplecticTether.lean": {
+      "git_blob": "67f00192af0fb3f33410b56db98ff7945ed39c63",
+      "sha256": "f4d4fd849487b5d86223470f96a863f117f1d1eb0dfded46d68b7385589064e1"
+    },
+    "Modules/TetheredLyapunov.lean": {
+      "git_blob": "2ec4f995936a97e0957531f438053eeb0f8291c9",
+      "sha256": "c4ece3220597771fe838c7d785a929df5784d7e537cbfe3f6d326ce67722c331"
+    },
+    "NS_Millennium_Proof.lean": {
+      "git_blob": "3d2e25a2b71839f17df778dcc9bd2c429209932a",
+      "sha256": "d1c6d83ede8a7f2499829aca6a8a660539183b84911e375dfa1afb51e9133487"
+    },
+    "NS_Millennium_Proof/Definitions/FrohmanianTether.lean": {
+      "git_blob": "8adb2cf53d4db88465a0a28b6e4daa1994b70b16",
+      "sha256": "b1e6f9a7955b897fbaa1acc3e809daef42c4aea18c43d83fc173851b087c0830"
+    },
+    "NS_Millennium_Proof/Modules/ArnoldGeometric.lean": {
+      "git_blob": "81e74a991f49d5d77328b34468ae090c7af22894",
+      "sha256": "5f863a267636230cdf135eba1f2b3a92cbcf52856e0cd600b7b8b916a40c42c9"
+    },
+    "NS_Millennium_Proof/Modules/Assumptions.lean": {
+      "git_blob": "b72e0b727c538b85f18191271505b0572f0e3a78",
+      "sha256": "3a7b48326b3f28e6babcb06d6a66da3380f98f30645372255a184614811b17f0"
+    },
+    "NS_Millennium_Proof/Modules/ForMathlib/Projection.lean": {
+      "git_blob": "99d1c4e44c6f5452ba1bc5852ab186a86b34c63c",
+      "sha256": "054d57fd79504d506d9d2ad159e0950b4b6867fda128ae0eb45eafca6653ffbd"
+    },
+    "NS_Millennium_Proof/Modules/GlobalRegularity.lean": {
+      "git_blob": "c47b1b4bd999041cf8bd24a3990922bc8bf3000c",
+      "sha256": "414a2bfa3b713efe66b7805843f24e256080854f200f484c1f8f7b3f5b32bd82"
+    },
+    "NS_Millennium_Proof/Modules/IndependentMajorant.lean": {
+      "git_blob": "dc7c83eb798aacf1ab81b7e29fddb42646f801a7",
+      "sha256": "65af1899da4ae6e29e167a14e38d85417bad3a7c84ea60ce3b0bf562a608bb6a"
+    },
+    "NS_Millennium_Proof/Modules/NS_Equations.lean": {
+      "git_blob": "f2798287e34ed68999cfab7fedbc96492b2e79c1",
+      "sha256": "9288b6b54f9d4f140e2693150e68c2f14ce6076e5b2e89243bc8592941be8454"
+    },
+    "NS_Millennium_Proof/Modules/SymplecticTether.lean": {
+      "git_blob": "551593bbde40c3ea561825b3246f65cf0c99c763",
+      "sha256": "1574e0eb6b218a99a2380875f10cf369bd45fdc7ff8d191b113a4e82b4b57139"
+    },
+    "NS_Millennium_Proof/Modules/TetheredLyapunov.lean": {
+      "git_blob": "dfa4b8808979524af988cf76d14ef91c02fbd2f6",
+      "sha256": "ba9d2df26bef454c0aa2d74fa3ebd88626aafa554fa7c491329a0dd547ae5e04"
+    },
+    "NS_Millennium_Proof/Modules/Uniqueness.lean": {
+      "git_blob": "ac0e824c96e4e2b15d3be779ce763d2d34035677",
+      "sha256": "e3cef05bd41d498e72b7e1694735541c84cc163121db4bc1a8c9e5b42f74244a"
+    },
+    "NS_Millennium_Proof/Skeleton/PaperOverview.lean": {
+      "git_blob": "d0950e690dcede0fffd65bfe6b34d5315abf42a7",
+      "sha256": "978cac84fcdf4771a7f35c1e1fff175a82fa6d84a182394281b9630edade621d"
+    },
+    "NS_Millennium_Proof/Skeleton/UniquenessOverview.lean": {
+      "git_blob": "3078e9f445a2e57893c37f3bfa1947bd0ec483d8",
+      "sha256": "c86ca48d2f3fae4613830d3441c260d1ce16f133086a15db701c61f2897dd8ad"
+    },
+    "NS_Millennium_Proof/Widgets/TetheredNullifier.lean": {
+      "git_blob": "512ec79b3b5bda59ec505ca274f33601ca1ca28e",
+      "sha256": "4b52c9b777e9628f09126ef1ea3c9ad86cd9b48c1cd5f7e3ab8afe952925b91a"
+    },
+    "docs/Clarified_Degeneracy_and_Majorant_Blocks.lean": {
+      "git_blob": "245a49405de4e95c307d1b407abd9775d6741598",
+      "sha256": "2332d58ec41ab69cee6bf49fb90c7bd29ac4ad0592bcd21601df154bda5acc8b"
+    },
+    "historical/MathPort_Header_Template.lean": {
+      "git_blob": "043e1a57d172e36e4efb19fa69ee4385f992fcc6",
+      "sha256": "85ee6a7b985d3dc3b23499a89ea2331996f0e99adc4cac1fb7d7588d13498e49"
+    },
+    "historical/docs/proof_evolution/PaperSkeleton.lean": {
+      "git_blob": "4d85881d4a6d6de58cf02e72157c10c79dd1d8a6",
+      "sha256": "e7749aa781d53ca15eb4a77b0a4d23c973c7d379a2075ebf69214aa23e04cefe"
+    },
+    "historical/previous_implementations/PaperFormalization.lean": {
+      "git_blob": "c763b02557b9f78b9ab637c65d4b40685dfe2c78",
+      "sha256": "9b7ffd12396fbadd51a4045d8160f6a7773e0787cf00dd8047f47841e6efb044"
+    },
+    "historical/previous_implementations/complete_implementation_2026-05-28/ForMathlib/NS/Tether.lean": {
+      "git_blob": "43d5fdf401b0465181f18bd8d7ee8d55b6d7555c",
+      "sha256": "020f15006c1df13d86d647e4f775e84567c7b9b487c91f95ed5a828cfe82416c"
+    },
+    "historical/previous_implementations/complete_implementation_2026-05-28/Full_Proof_Skeleton.lean": {
+      "git_blob": "2875c14a8dba10bb6c69b6ea44b0d5ae1cc91bc1",
+      "sha256": "ecb5ee659216294b2307fd21685691fdfb088797435066a69adaba09d3765280"
+    },
+    "historical/previous_implementations/complete_implementation_2026-05-28/Modules/AnalyticEstimates.lean": {
+      "git_blob": "642d443acdac00a7a3a9e59551151e24e79ce4b8",
+      "sha256": "f3fe91b2c1a02dbc8d5a92196f853d860bd04b28db7bd3d868c9642e4ac797ce"
+    },
+    "historical/previous_implementations/complete_implementation_2026-05-28/Modules/ArnoldGeometric.lean": {
+      "git_blob": "bdcb2f861c4d2fafa811a53614353b8dc766b451",
+      "sha256": "6b6dad71001624bb893fabb9ea8a2beb3305bff9b27b27b8697642e56d8ac669"
+    },
+    "historical/previous_implementations/complete_implementation_2026-05-28/Modules/DataStructures.lean": {
+      "git_blob": "f661edcf19ec3471ce3fe7c2255bc18f06d288f1",
+      "sha256": "e2972fb3c24c5965450d7106a84800d004fce7a6ba435d6d74e85f879ea24f5d"
+    },
+    "historical/previous_implementations/complete_implementation_2026-05-28/Modules/GlobalRegularity.lean": {
+      "git_blob": "756123bea54243049eccd076349e629667c54225",
+      "sha256": "f712ca6683c17f56fa4f8f5af52f5ad4ca981b370b6909324d07c674d7e6e165"
+    },
+    "historical/previous_implementations/complete_implementation_2026-05-28/Modules/IndependentMajorant.lean": {
+      "git_blob": "7e2a389892f87c66971c97336ee949e3f89d1d05",
+      "sha256": "855bc4ed23afc3cd5c0bc421048ef750fa10387fa064375b18e0c64a628c31c0"
+    },
+    "historical/previous_implementations/complete_implementation_2026-05-28/Modules/NS_Equations.lean": {
+      "git_blob": "55b39df64bf45b4f4091cd0000b4318a538cb724",
+      "sha256": "7796a053798ae22b7aa0c2fc556e82f43921c8882779abeb4d1f91ad003c07f5"
+    },
+    "historical/previous_implementations/complete_implementation_2026-05-28/Modules/SymplecticTether.lean": {
+      "git_blob": "bd0fb8b1b421ace46e3781c87ec72d18554de3a4",
+      "sha256": "286e2fb40f49bb9431fc66dfee1df9236017962e107f3b9c1f74da7c3b9945e9"
+    },
+    "historical/previous_implementations/complete_implementation_2026-05-28/Modules/TetheredLyapunov.lean": {
+      "git_blob": "5eec4585b85e6b97c5c55cd21a8ee3651882aa97",
+      "sha256": "9c0448f63599d21e226eddd4c3fe9419da2f1b3b8a228e605264656f67e32534"
+    },
+    "historical/previous_implementations/complete_implementation_2026-05-28/NS_Global_Regularity_Theorem.lean": {
+      "git_blob": "73a288b8dfa6379bae5036e9c440630e1841d707",
+      "sha256": "d9fc986040ef85f328139f55d4ae307e5e4353fa58e982635e15f563b3cf9185"
+    },
+    "historical/previous_implementations/complete_implementation_2026-05-28/NS_Millennium_Proof.lean": {
+      "git_blob": "38b7a50670dcd4615498f5e86bf5cf20b8fdf096",
+      "sha256": "e3ab53fa15b01c363ee037506d9883bb89269dc1d2d5812a165f5eb4731f6437"
+    },
+    "historical/previous_implementations/complete_implementation_2026-05-28/RelationshipDoc.lean": {
+      "git_blob": "340c5f90e0dba6e85bdd17e1b9850a0a4b98183f",
+      "sha256": "bf07db10b64b35db124222a74f88d03be2fdebf87b611ac5aa1ce331d9fc2455"
+    },
+    "historical/previous_implementations/complete_implementation_2026-05-28/Skeleton/PaperOverview.lean": {
+      "git_blob": "e811a8d9fa4e65786b1f53e75189d7f29d46f0ba",
+      "sha256": "78b94c1fdae46bf22ba7dfd64582d050bad8b5a1b1364a27f996e6738d10a86f"
+    },
+    "historical/previous_implementations/complete_implementation_2026-05-28/lakefile.lean": {
+      "git_blob": "2d74fada50a91890f42cccc5aeb0b097db9d889d",
+      "sha256": "446e80addb8d7911760093b3831008a76c508a5fcbbc49413f9af5e8a3ff2fc5"
+    },
+    "lakefile.lean": {
+      "git_blob": "80caf1c0756649f4b047e1c4ad1bb170a7184d90",
+      "sha256": "413709fa1169bd9c980dd4c388cdd2f19d2f8afeb4be98642898b132fd6ac6e9"
+    }
+  },
+  "manifest_sha256": "10669967d30e32d6d19d66fe303f838db076e1a75bb6e511a6c7c9fc2eafc85d"
+}

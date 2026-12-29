@@ -31,7 +31,7 @@ A Conditional, Machine-Checked Lean 4 Reduction for 3D Navier--Stokes Regularity
 \begin{abstract}
 This paper gives a conditional, machine-checked Lean 4 reduction of the Frohmanian Symplectic Tether framework for the three-dimensional incompressible Navier--Stokes equations on the unit 3-torus. The development starts from the May 28, 2026 snapshot. All built modules compile under \protect\code{leanprover/lean4:v4.30.0-rc1}, and the checked theorems use only the standard axioms \protect\code{propext}, \protect\code{Classical.choice}, and \protect\code{Quot.sound}.
 
-Lean checks the $L^2$ orthogonality of the projection $\Pi_u$ and a counterexample to pointwise orthogonality. Under \protect\code{h_dH} and \protect\code{h_u_int}, the tether kernel vanishes against kinetic energy and the tethered bracket agrees with the classical Euler bracket on kinetic energy. Uniqueness up to a nonzero scalar follows when Step 5 is assumed: Step 5 states directly that the candidate form is a scalar multiple of the tether kernel. Lean also proves that every existing solution of $y'=Cy^2-\kappa''y^3$, with $C>0$, $\kappa''>0$, and $y(0)=y_0\geq 0$, remains between $0$ and $\max(y_0,C/\kappa'')$.
+Lean checks the $L^2$ orthogonality of the projection $\Pi_u$ and a counterexample to pointwise orthogonality. Under \protect\code{h_dH} and \protect\code{h_u_int}, the tether kernel vanishes against kinetic energy and the tethered bracket agrees with the classical Euler bracket on kinetic energy. Uniqueness up to a nonzero scalar follows when Step 5 is assumed: Step 5, as formalized in the later development, assumes that the candidate form is a scalar multiple of the tether kernel; this is an assumption added by that formalization and is not the author's original Step 5. Lean also proves that every existing solution of $y'=Cy^2-\kappa''y^3$, with $C>0$, $\kappa''>0$, and $y(0)=y_0\geq 0$, remains between $0$ and $\max(y_0,C/\kappa'')$.
 
 Global regularity for 3D Navier--Stokes is not proved here \cite{fefferman2006}. The regularity conclusion assumes four analytic hypotheses that remain unproved in this formalization: \protect\code{LocalExistenceHypothesis}, \protect\code{RiccatiODEExistenceHypothesis}, \protect\code{TetheredDifferentialInequalityAndComparison}, and \protect\code{BealeKatoMajdaContinuation}.
 \end{abstract}
@@ -69,6 +69,8 @@ Under \protect\code{h_dH} and \protect\code{h_u_int}, $\mathfrak{T}_F$ itself sa
 There exist two nontrivial linearly independent antisymmetric forms $(B_1, B_2)$ satisfying $(C1)$--$(C3)$ alone, and they cannot both satisfy \protect\code{Step5HigherOrder}.
 \end{proposition}
 
+The original Step 5 in the historical tag concerns ruling out corrections of degree at least four and non-projected quadratic terms. The predicate \protect\code{Step5HigherOrder} is a separate assumption added by the later formalization. The original unconditional theorem from May 28 is not proved here.
+
 \subsection{Unconditional MVT Proof of the Riccati Comparison Bound}
 In \protect\code{TetheredLyapunov.lean}, we formalize solutions of the cubic Riccati comparison ODE $y'(t) = C y(t)^2 - \kappa'' y(t)^3$ on $[0,\infty)$ with $y(0) = y_0$ and prove:
 \begin{theorem}[Proved in Lean: \protect\code{riccati_ode_phase_plane_bound}]
@@ -80,7 +82,7 @@ Let $C > 0$, $\kappa'' > 0$, and $y_0 \ge 0$. If $y : \mathbb{R} \to \mathbb{R}$
 The Lean proof uses a first-crossing contradiction via \protect\code{sSup} and Mathlib's Mean Value Theorem (\protect\code{exists_hasDerivAt_eq_slope}), requiring zero \protect\code{sorry} and zero extra hypotheses.
 
 \section{Decomposed Conditional Regularity Reduction}
-Combining \protect\code{riccati_ode_phase_plane_bound} with the named PDE predicates in \protect\code{TetheredLyapunov.lean} yields \protect\code{lemma_3_1_uniform_bound_from_components} and \protect\code{global_regularity_from_components}. These are assembled into \protect\code{frohmanian_symplectic_tether_theorem} in \protect\code{Modules/GlobalRegularity.lean}. Table~\ref{tab:hypotheses} lists the remaining hypotheses of that theorem.
+Combining \protect\code{riccati_ode_phase_plane_bound} with the named PDE predicates in \protect\code{TetheredLyapunov.lean} yields \protect\code{lemma_3_1_uniform_bound_from_components} and \protect\code{global_regularity_from_components}. These are assembled into \protect\code{frohmanian_symplectic_tether_conditional_theorem} in \protect\code{Modules/GlobalRegularity.lean}. Table~\ref{tab:hypotheses} lists the remaining hypotheses of that theorem.
 
 \begin{table}[h]
 \centering
@@ -96,7 +98,7 @@ Combining \protect\code{riccati_ode_phase_plane_bound} with the named PDE predic
 \protect\code{BealeKatoMajdaContinuation} & Local existence and a uniform bound imply a global smooth solution & Assumed\\
 \bottomrule
 \end{tabular}
-\caption{Remaining hypotheses in \protect\code{frohmanian_symplectic_tether_theorem}.}
+\caption{Remaining hypotheses in \protect\code{frohmanian_symplectic_tether_conditional_theorem}.}
 \label{tab:hypotheses}
 \end{table}
 

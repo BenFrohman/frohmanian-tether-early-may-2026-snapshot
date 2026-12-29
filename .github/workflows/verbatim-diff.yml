@@ -1,0 +1,44 @@
+name: Verbatim historical comparison
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verbatim-diff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify archived source against the historical tag
+        run: |
+          git init --bare /tmp/historical-source.git
+          git --git-dir=/tmp/historical-source.git fetch --depth=1 --no-tags https://github.com/BenFrohman/ns-tether-conditional-regularity-lean refs/tags/v2026.05.28-historical:refs/tags/v2026.05.28-historical
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          m = json.loads(Path("historical/v2026.05.28-historical/manifest.json").read_text())
+          def git(*args):
+              return subprocess.check_output(["git", "--git-dir=/tmp/historical-source.git", *args])
+          commit = git("rev-parse", "v2026.05.28-historical^{}").decode().strip()
+          assert commit == m["commit"] == "b54ec8fe893db8edb4799d2eb4c97c28f948837c", "historical tag changed"
+          actual = {}
+          for entry in git("ls-tree", "-rz", commit).split(bytes([0])):
+              if not entry:
+                  continue
+              meta, name = entry.split(bytes([9]), 1)
+              f = name.decode()
+              if f.endswith(".lean") or f == "Blueprint.md":
+                  actual[f] = meta.decode().split()[2]
+          assert actual == {f: x["git_blob"] for f, x in m["files"].items()}, "historical file list or blobs differ"
+          print("Historical tag and all archived source files verified.")
+          PY
+      - name: Check reports and restored statements
+        run: |
+          python3 scripts/verbatim_diff.py --ref 6b643c1674f94979b058ccf8a5ea4a831870c1b5 --out-dir verbatim-diff/main-6b643c1 --check
+          python3 scripts/verbatim_diff.py --out-dir verbatim-diff/current --check --verify-restoration

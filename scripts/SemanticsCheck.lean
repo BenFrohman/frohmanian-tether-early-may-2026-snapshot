@@ -40,8 +40,8 @@ run_cmd do
   let mut todo := pval.getUsedConstants.toList
   let mut seen : NameSet := NameSet.empty
   let forbidden := ["Semantics.formal_claim", "Semantics.intended_correspondence",
-    "GlobalRegularity.frohmanian_symplectic_tether_theorem",
-    "GlobalRegularity.frohmanian_tether_theorem"].map nm
+    "GlobalRegularity.frohmanian_symplectic_tether_conditional_theorem",
+    "GlobalRegularity.frohmanian_tether_conditional_theorem"].map nm
   while !todo.isEmpty do
     let n := todo.head!
     todo := todo.tail!

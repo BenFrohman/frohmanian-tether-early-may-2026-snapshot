@@ -7,6 +7,17 @@
 
 This repository contains a **conditional, machine-checked Lean 4 reduction** of the May 28, 2026 Frohmanian Symplectic Tether framework for the 3D incompressible Navier–Stokes equations on the unit 3-torus $\mathbb{T}^3 = [0,1)^3$. Global regularity for 3D Navier–Stokes is not proved here. The four analytic hypotheses listed below remain unproved in this formalization. All `sorry` and `sorryAx` axioms have been eliminated across every built module (verified by `Lean.collectAxioms` and `leanchecker` using only the standard Lean axioms `[propext, Classical.choice, Quot.sound]`), and every unproved analytic step is stated as an explicit, named `Prop` hypothesis.
 
+## Comparison with the original May 28 source
+
+The historical tag `v2026.05.28-historical` is in [BenFrohman/ns-tether-conditional-regularity-lean](https://github.com/BenFrohman/ns-tether-conditional-regularity-lean/tree/v2026.05.28-historical), at commit `b54ec8fe893db8edb4799d2eb4c97c28f948837c`. It does not exist in this archive repository. Byte-for-byte copies of its Lean files are stored under `historical/v2026.05.28-historical/` with a `.txt` suffix. These historical copies contain `sorry` and are not built or certified.
+
+- [Full comparison: historical tag versus main at `6b643c1`](verbatim-diff/main-6b643c1/declarations.md)
+- [Full comparison: historical tag versus this branch](verbatim-diff/current/declarations.md)
+- [Original Step 1–5 scaffold, quoted word for word](verbatim-diff/current/scaffold.md)
+- [Restoration details](verbatim-diff/README.md)
+
+The original unconditional `frohmanian_symplectic_tether_theorem` has **not** been restored as a proved theorem. Its exact text is preserved in `Modules/GlobalRegularity.lean`, but its final divergence expression does not typecheck, and its uniqueness clause is false under the current definitions. The separately named conditional theorem contains the later result.
+
 ## Results Checked in Lean 4
 
 1. **Unit-torus measure & L² orthogonal projection (`ForMathlib/Projection.lean`, `NS_Equations.lean`):**
@@ -18,7 +29,7 @@ This repository contains a **conditional, machine-checked Lean 4 reduction** of 
    - `tether_degeneracy`: $\mathfrak{T}_F(\omega)(F, H) = 0$ for all $F, \omega$ (given `h_dH` and `h_u_int`).
    - `tethered_reproduces_classical_euler`: $\{F, H\}_{\mathrm{FT}} = \{F, H\}_{\mathrm{LP}}$.
 3. **Five-step uniqueness up to nonzero scale (`SymplecticTether.lean`, `Uniqueness.lean`):**
-   - `uniqueness_from_steps_1_to_5`: any nontrivial antisymmetric bracket $B$ satisfying `(C1)–(C3)` and `Step1Locality`–`Step5HigherOrder` satisfies $\exists c \neq 0, B = c \cdot \mathfrak{T}_F$. `Step5HigherOrder` itself assumes that $B$ is a scalar multiple of `TetherKernel`; the theorem adds that this scalar is nonzero when $B$ is nontrivial.
+   - `uniqueness_from_steps_1_to_5`: any nontrivial antisymmetric bracket $B$ satisfying `(C1)–(C3)` and `Step1Locality`–`Step5HigherOrder` satisfies $\exists c \neq 0, B = c \cdot \mathfrak{T}_F$. `Step5HigherOrder` is an additional assumption introduced by the later formalization, not Benjamin Frohman's original Step 5. It assumes that $B$ is a scalar multiple of `TetherKernel`; the theorem adds that this scalar is nonzero when $B$ is nontrivial.
    - `TetherKernel_satisfies_steps_1_to_5`: **non-vacuity witness** proving `TetherKernel` itself satisfies all five steps (including quadratic scaling `Step2Degree` via `Pi_u_smul_left` and unconditional negative feedback `Step4Coefficient`).
    - `uniqueness_up_to_scale_from_C1_C3_false` & `counterexample_violates_step5`: two nontrivial linearly independent forms $(B_1, B_2)$ satisfy `(C1)–(C3)` alone, and cannot both satisfy `Step5HigherOrder`.
 4. **Riccati comparison ODE phase-plane global bound & continuation reduction (`TetheredLyapunov.lean`, `GlobalRegularity.lean`):**
@@ -27,7 +38,7 @@ This repository contains a **conditional, machine-checked Lean 4 reduction** of 
 
 ## Explicit Remaining Hypotheses
 
-`GlobalRegularity.frohmanian_symplectic_tether_theorem` (`Modules/GlobalRegularity.lean`) and `GlobalRegularity.frohmanian_tether_theorem` (`NS_Millennium_Proof/Modules/GlobalRegularity.lean`) take the following explicit `Prop` arguments:
+`GlobalRegularity.frohmanian_symplectic_tether_conditional_theorem` (`Modules/GlobalRegularity.lean`) and `GlobalRegularity.frohmanian_tether_conditional_theorem` (`NS_Millennium_Proof/Modules/GlobalRegularity.lean`) take the following explicit `Prop` arguments:
 
 | Hypothesis | Meaning | Why It Remains a Hypothesis |
 |---|---|---|

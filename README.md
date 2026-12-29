@@ -44,7 +44,7 @@ Every merge to `main` runs `.github/workflows/kernel-certificate.yml`, which bui
 
 - **PR #2 (May 28 restoration & typed scaffold):** commit `4766fc36057bff30f61c970e76aabd1a85af7cef` — Workflow Run [`52476898241`](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/runs/52476898241), Artifact `18126656114`.
 - **PR #3 (Zero `sorry` / zero `sorryAx` across all 15 built modules):** commit `f7cfd196f826fb54920ef0cd02b1d971597006bd` — Workflow Run [`52482908133`](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/runs/52482908133), Artifact `18129211031`.
-- **PR #4 (Proved Step 1–5 uniqueness, proved MVT Riccati bound, decomposed PDE reduction, paper & metadata):** certified on `main` upon merge (see latest green badge above).
+- **PR #4 (Proved Step 1–5 uniqueness, proved MVT Riccati bound, decomposed PDE reduction, paper & metadata):** commit `44c3d08b068f2bde00690e46269f14b352f027c9` — Workflow Run [`52488266673`](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/runs/52488266673), Artifact `18131765533` (131 theorems checked across 15 modules, 0 non-standard axioms, 15/15 `leanchecker` OK, 0 `sorry_scan` hits).
 
 ## Provenance
 

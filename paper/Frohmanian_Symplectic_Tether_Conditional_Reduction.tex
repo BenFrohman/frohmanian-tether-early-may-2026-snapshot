@@ -94,7 +94,7 @@ Closing \texttt{TetheredDifferentialInequalityAndComparison} unconditionally for
 \end{remark}
 
 \section{Machine-Written CI Verification}
-Continuous integration (\texttt{.github/workflows/kernel-certificate.yml}) compiles all 16 Lean files under \texttt{leanprover/lean4:v4.30.0-rc1}, verifies zero \texttt{sorry} via \texttt{scripts/sorry\_scan.py}, audits every declaration with \texttt{Lean.collectAxioms}, and checks every built module with \texttt{leanchecker}. Prior certified merges on \texttt{main} include PR~\#2 (commit \texttt{4766fc3}, run \texttt{52476898241}, artifact \texttt{18126656114}) and PR~\#3 (commit \texttt{f7cfd19}, run \texttt{52482908133}, artifact \texttt{18129211031}); the current reduction is certified on \texttt{main} via the same automated pipeline.
+Continuous integration (\texttt{.github/workflows/kernel-certificate.yml}) compiles all 16 Lean files under \texttt{leanprover/lean4:v4.30.0-rc1}, verifies zero \texttt{sorry} via \texttt{scripts/sorry\_scan.py}, audits every declaration with \texttt{Lean.collectAxioms}, and checks every built module with \texttt{leanchecker}. Prior certified merges on \texttt{main} include PR~\#2 (commit \texttt{4766fc3}, run \texttt{52476898241}, artifact \texttt{18126656114}) and PR~\#3 (commit \texttt{f7cfd19}, run \texttt{52482908133}, artifact \texttt{18129211031}); the current conditional reduction (PR~\#4, merge commit \texttt{44c3d08b068f2bde00690e46269f14b352f027c9}) is certified on \texttt{main} by Workflow Run \texttt{52488266673}, Artifact \texttt{18131765533} (131 theorems checked across 15 built modules, 0 non-standard axiom hits, 15/15 \texttt{leanchecker} OK, and 0 \texttt{sorry\_scan} hits).
 
 \begin{thebibliography}{9}
 

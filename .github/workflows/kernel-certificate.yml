@@ -37,13 +37,63 @@ jobs:
         run: |
           set -o pipefail
           python3 scripts/check_lean_coverage.py | tee cert-out/coverage.txt
-      - name: Print axioms
+      - name: Sorry and axiom scan
         run: |
           set -o pipefail
-          cp Modules/GlobalRegularity.lean cert-out/Axioms.lean
-          printf '\n#print axioms GlobalRegularity.frohmanian_symplectic_tether_theorem\n' >> cert-out/Axioms.lean
-          lake env lean cert-out/Axioms.lean 2>&1 | tee cert-out/axioms.txt
+          python3 scripts/sorry_scan.py | tee cert-out/sorry-scan.txt
+      - name: Print axioms (all built modules)
+        run: |
+          set -o pipefail
+          cat > cert-out/AuditAll.lean << 'EOF'
+          import Lean
+          import NS_Millennium_Proof
+          import Modules.GlobalRegularity
+
+          open Lean
+
+          #print axioms GlobalRegularity.frohmanian_symplectic_tether_theorem
+
+          #eval show CoreM Unit from do
+            let env ← getEnv
+            let allowed : NameSet :=
+              NameSet.empty.insert `propext |>.insert `Classical.choice |>.insert `Quot.sound
+            let mods := #[
+              `Modules.GlobalRegularity,
+              `NS_Millennium_Proof,
+              `NS_Millennium_Proof.Definitions.FrohmanianTether,
+              `NS_Millennium_Proof.Modules.ArnoldGeometric,
+              `NS_Millennium_Proof.Modules.Assumptions,
+              `NS_Millennium_Proof.Modules.ForMathlib.Projection,
+              `NS_Millennium_Proof.Modules.GlobalRegularity,
+              `NS_Millennium_Proof.Modules.IndependentMajorant,
+              `NS_Millennium_Proof.Modules.NS_Equations,
+              `NS_Millennium_Proof.Modules.SymplecticTether,
+              `NS_Millennium_Proof.Modules.TetheredLyapunov,
+              `NS_Millennium_Proof.Modules.Uniqueness,
+              `NS_Millennium_Proof.Skeleton.PaperOverview,
+              `NS_Millennium_Proof.Skeleton.UniquenessOverview,
+              `NS_Millennium_Proof.Widgets.TetheredNullifier
+            ]
+            let mut total := 0
+            let mut bad := 0
+            for m in mods do
+              let some idx := env.getModuleIdx? m | continue
+              let consts := env.header.moduleData[idx.toNat]!.constNames
+              for c in consts do
+                if let some (.thmInfo _) := env.find? c then
+                  let axs ← Lean.collectAxioms c
+                  total := total + 1
+                  let extra := axs.filter fun a => !allowed.contains a
+                  if !extra.isEmpty then
+                    IO.println s!"BAD_AXIOM {c}: {extra.toList}"
+                    bad := bad + 1
+            IO.println s!"checked {total} theorems across {mods.size} modules; non-standard axiom hits: {bad}"
+            if bad > 0 then
+              throwError "Found non-standard axioms (including sorryAx)"
+          EOF
+          lake env lean cert-out/AuditAll.lean 2>&1 | tee cert-out/axioms.txt
           grep -q "frohmanian_symplectic_tether_theorem" cert-out/axioms.txt
+          ! grep -q "sorryAx" cert-out/axioms.txt
       - name: Kernel re-check one module at a time
         run: |
           set -o pipefail

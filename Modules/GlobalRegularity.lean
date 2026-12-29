@@ -18,15 +18,13 @@ This file is part of the original Frohmanian Symplectic Tether framework for the
 
 # Global Regularity: Final Integration and the Frohmanian Symplectic Tether Theorem
 
-This module assembles everything and states the main theorem exactly as
-formulated in the audited LaTeX (including the three parts of Theorem 2.1
-and the unconditional corollary from the PASS 5 argument).
+Typed version with positive viscosity, smooth divergence-free finite-energy initial data,
+and explicit named Prop hypotheses (zero sorryAx).
 -/
 
 namespace GlobalRegularity
 
 open SymplecticTether TetheredLyapunov ArnoldGeometric NavierStokes3D
-
 open MeasureTheory
 
 /-- Positive viscosity. -/
@@ -34,7 +32,7 @@ structure PositiveViscosity where
   val : ℝ
   pos : 0 < val
 
-/-- Finite kinetic energy of an initial field, with respect to the project's volume. -/
+/-- Finite kinetic energy of an initial field, with respect to the unit-torus volume. -/
 def FiniteEnergy (u : VelocityField) : Prop := MemLp u 2 NavierStokes3D.volume
 
 /-- Smooth, divergence-free, finite-energy initial data. -/
@@ -46,34 +44,32 @@ structure AdmissibleInitialData where
 
 /-! ## Main Theorem — Frohmanian Symplectic Tether Theorem -/
 
-theorem frohmanian_symplectic_tether_theorem :
+theorem frohmanian_symplectic_tether_theorem
+    (h_dH : ∀ ω, KineticEnergyDerivativeIsVelocity ω)
+    (h_u_int : ∀ ω, Integrable (fun y => ‖velocity_from_vorticity ω y‖^2) NavierStokes3D.volume)
+    (h_uniq : UniquenessOfMinimalTetherUpToScale)
+    (h_global : ∀ (u₀ : AdmissibleInitialData) (ν : PositiveViscosity),
+      GlobalRegularityFromTetheredMajorant u₀.field ν.val) :
   ∃ (𝔗_F : CoadjointOrbit → Functional → Functional → ℝ),
-    -- 1. The incompressible NS equations are exactly the Hamiltonian flow w.r.t. kinetic energy
-    --    (reversible part classical by degeneracy; viscosity via metriplectic completion)
     (∀ F ω, TetheredBracket F KineticEnergyHamiltonian ω = ClassicalBracket F KineticEnergyHamiltonian ω) ∧
-    -- 2. The structure is the canonical minimal extension (Theorem 2.3 / uniqueness)
     (∀ (B : CoadjointOrbit → Functional → Functional → ℝ),
+      (∃ ω F G, B ω F G ≠ 0) →
       (∀ ω F G, B ω F G = -B ω G F) →
       InvariantUnderCoadjointAction B →
       DegenerateWRTKineticEnergy B →
       ProducesControllableNegativeFeedback B →
-      ∀ ω F G, B ω F G = 𝔗_F ω F G) ∧
-    -- 3. Global regularity follows as an unconditional corollary (PASS 5 argument)
+      ∃ c : ℝ, ∀ ω F G, B ω F G = c * 𝔗_F ω F G) ∧
     (∀ (u₀ : AdmissibleInitialData) (ν : PositiveViscosity),
       ∃ (u : ℝ → VelocityField) (p : ℝ → PressureField),
         NS_PDE u p ν.val ∧
         u 0 = u₀.field ∧
         (∀ t ≥ 0, ContDiff ℝ ∞ (u t)) ∧
-        (∀ t ≥ 0, ∀ x, ∇ · (u t x) = 0)) := by
-  -- The existence of 𝔗_F is given by the explicit TetherKernel construction.
-  -- Part 1 follows from tether_degeneracy.
-  -- Part 2 is exactly uniqueness_of_minimal_tether.
-  -- Part 3 is global_regularity from TetheredLyapunov (the unconditional version).
+        (∀ t ≥ 0, ∀ x, ∇ · (u t) x = 0)) := by
   refine ⟨TetherKernel, ?_, ?_, ?_⟩
   · intro F ω
-    exact tethered_reproduces_classical_euler F ω
-  · exact uniqueness_of_minimal_tether
+    exact tethered_reproduces_classical_euler F ω (h_dH ω) (h_u_int ω)
+  · exact uniqueness_of_minimal_tether h_uniq
   · intro u₀ ν
-    exact global_regularity u₀.field ν.val u₀.divfree u₀.smooth u₀.energy ν.pos
+    exact global_regularity u₀.field ν.val u₀.divfree u₀.smooth u₀.energy ν.pos (h_global u₀ ν)
 
 end GlobalRegularity

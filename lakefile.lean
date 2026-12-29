@@ -29,7 +29,7 @@ require mathlib from git "https://github.com/leanprover-community/mathlib4.git" 
 @[default_target]
 lean_lib NS_Millennium_Proof where
   roots := #[`NS_Millennium_Proof]
-  globs := #[.submodules `NS_Millennium_Proof]
+  globs := #[.andSubmodules `NS_Millennium_Proof]
   -- The library uses Lean's module system (§5 of the Language Reference).
   -- Individual .lean files are prefixed with `module` and use `public import` / `public meta import`
   -- to control public API vs private implementation and meta-phase code (widgets, tactics).

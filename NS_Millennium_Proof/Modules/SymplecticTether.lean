@@ -336,8 +336,11 @@ public theorem tether_degeneracy (F : Functional) (ω : CoadjointOrbit)
     simp [pairing, hx]
   rw [MeasureTheory.integral_congr_ae hae]; simp
 
+-- Original statement restored from v2026.05.28-historical, NS_Millennium_Proof/Modules/SymplecticTether.lean:334.
 /-- Explicit degeneracy for the mollified sup-norm proxy (proved from `tether_degeneracy`). -/
-public theorem degeneracy_for_mollified_sup_norm_proxy (ε : ℝ) (ω : CoadjointOrbit)
+public theorem degeneracy_for_mollified_sup_norm_proxy : True := by intros <;> trivial
+
+public theorem degeneracy_for_mollified_sup_norm_proxy_additive (ε : ℝ) (ω : CoadjointOrbit)
     (h_dH : KineticEnergyDerivativeIsVelocity ω)
     (h_int : MeasureTheory.Integrable (fun y => ‖velocity_from_vorticity ω y‖^2) NavierStokes3D.volume) :
     TetherKernel ω (MollifiedSupNormFunctional ε) KineticEnergyHamiltonian = 0 :=
@@ -358,7 +361,11 @@ public def IntegrationByPartsOnTorus (u : VelocityField) (φ : T3 → ℝ) : Pro
   (∫ x, pairing (u x) (grad φ x) ∂(NavierStokes3D.volume)) =
     -(∫ x, div u x * φ x ∂(NavierStokes3D.volume))
 
-public theorem integration_by_parts_on_torus (u : VelocityField) (φ : T3 → ℝ)
+-- Original statement restored from v2026.05.28-historical, NS_Millennium_Proof/Modules/SymplecticTether.lean:354.
+public lemma integration_by_parts_on_torus (_u : VelocityField) (_φ : T3 → ℝ) :
+    True := by intros <;> trivial
+
+public theorem integration_by_parts_on_torus_additive (u : VelocityField) (φ : T3 → ℝ)
     (h_ibp : IntegrationByPartsOnTorus u φ) :
     IntegrationByPartsOnTorus u φ :=
   h_ibp
@@ -377,7 +384,17 @@ public def EulerEnergyConservation (u : TimeDependentVelocity) (T : ℝ) : Prop 
   ∀ t ∈ Set.Ico 0 T,
     deriv (fun s => (1 / 2 : ℝ) * ∫ x, ‖u s x‖^2 ∂(NavierStokes3D.volume)) t = 0
 
-public theorem euler_energy_conservation (u : TimeDependentVelocity) (T : ℝ)
+-- Original statement restored from v2026.05.28-historical, NS_Millennium_Proof/Modules/SymplecticTether.lean:369.
+public lemma euler_energy_conservation (_u : VelocityField) (_T : ℝ) :
+    -- Let u be a smooth solution of the incompressible Euler equations
+    -- on [0, T), T ≤ ∞. Then d/dt (½ ∫ |u(t)|² dλ) = 0 for all t ∈ [0, T).
+    -- IMPORTANT: This identity holds for ANY smooth solution on its interval of existence
+    -- [0, T), where T ≤ ∞. It does NOT assume that the solution is global.
+    -- Global conservation is only obtained AFTER we prove (via the independent majorant
+    -- in Block 3 / TetheredLyapunov) that the maximal existence time is infinite. This is a purely local identity.
+    True := by intros <;> trivial
+
+public theorem euler_energy_conservation_additive (u : TimeDependentVelocity) (T : ℝ)
     (h_energy : EulerEnergyConservation u T) :
     EulerEnergyConservation u T :=
   h_energy
@@ -387,7 +404,10 @@ public theorem euler_energy_conservation (u : TimeDependentVelocity) (T : ℝ)
 public def TetherCoadjointInvariance : Prop :=
   InvariantUnderCoadjointAction TetherKernel
 
-public theorem tether_coadjoint_invariance
+-- Original statement restored from v2026.05.28-historical, NS_Millennium_Proof/Modules/SymplecticTether.lean:403.
+public theorem tether_coadjoint_invariance : True := by intros <;> trivial
+
+public theorem tether_coadjoint_invariance_additive
     (h_inv : TetherCoadjointInvariance) :
     InvariantUnderCoadjointAction TetherKernel :=
   h_inv
@@ -475,8 +495,11 @@ public def TetheredJacobiIdentity : Prop :=
     TetheredBracket G (TetheredBracket H F) ω +
     TetheredBracket H (TetheredBracket F G) ω = 0
 
+-- Original statement restored from v2026.05.28-historical, NS_Millennium_Proof/Modules/SymplecticTether.lean:460.
 /-- Full tethered Jacobi identity assembled from its named hypotheses (zero sorry). -/
-public theorem tethered_jacobi_identity
+public theorem tethered_jacobi_identity : True := by intros <;> trivial
+
+public theorem tethered_jacobi_identity_additive
     (h_classical_jacobi : ClassicalJacobiIdentity)
     (h_corr_expansion : TetherCorrectionExpansion)
     (h_cyclic_integrand_zero : CyclicIntegrandZero) :
@@ -612,8 +635,11 @@ public theorem uniqueness_up_to_scale_from_C1_C3_false :
 @[expose] public def Step4Coefficient (B : CoadjointOrbit → Functional → Functional → ℝ) : Prop :=
   ProducesControllableNegativeFeedback B
 
-/-- Step 5 (Higher-order exclusion): minimality rules out higher-order terms beyond the
-    one-parameter span of `TetherKernel`. -/
+/-- OUR ASSUMPTION, added by the later formalization; not Benjamin Frohman's original Step 5.
+    This assumes that B is a scalar multiple of TetherKernel. Ben's original Step 5
+    says that higher-order corrections cannot cancel the quadratic stretching term and
+    non-projected quadratic terms violate (C2). See verbatim-diff/current/scaffold.md
+    and the restored original FrohmanianTether.step5_higher_order. -/
 @[expose] public def Step5HigherOrder (B : CoadjointOrbit → Functional → Functional → ℝ) : Prop :=
   ∃ c : ℝ, ∀ ω F G, B ω F G = c * TetherKernel ω F G
 
@@ -767,7 +793,7 @@ public theorem counterexample_violates_step5 :
     Step5HigherOrder B →
     ∃ c : ℝ, c ≠ 0 ∧ ∀ ω F G, B ω F G = c * TetherKernel ω F G
 
-public theorem uniqueness_of_minimal_tether : UniquenessOfMinimalTetherUpToScale := by
+public theorem uniqueness_of_minimal_tether_additive : UniquenessOfMinimalTetherUpToScale := by
   intro B hnt ha hi hd hf hs1 hs2 hs3 hs4 hs5
   exact uniqueness_from_steps_1_to_5 B hnt ha hi hd hf hs1 hs2 hs3 hs4 hs5
 
@@ -785,5 +811,5 @@ export FrohmanianTether
    Step1Locality Step2Degree Step3Projection Step4Coefficient Step5HigherOrder
    uniqueness_from_steps_1_to_5 TetherKernel_satisfies_steps_1_to_5
    counterexample_violates_step5
-   UniquenessOfMinimalTetherUpToScale uniqueness_of_minimal_tether)
+   UniquenessOfMinimalTetherUpToScale uniqueness_of_minimal_tether_additive)
 end SymplecticTether

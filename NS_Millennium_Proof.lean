@@ -20,4 +20,4 @@ Root entry module for the Frohmanian Symplectic Tether conditional reduction lib
 -/
 
 export SymplecticTether (TetheredBracket TetherKernel)
-export GlobalRegularity (frohmanian_tether_theorem)
+export GlobalRegularity (frohmanian_tether_conditional_theorem)

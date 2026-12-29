@@ -1,0 +1,28 @@
+name: Truth gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  truth-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify locked statements before building
+        run: python3 scripts/truth_gate.py
+      - name: Mathlib cache
+        run: lake exe cache get
+      - name: Verify semantics lock
+        run: bash scripts/verify-lock.sh

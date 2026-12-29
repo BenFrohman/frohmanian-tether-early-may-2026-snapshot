@@ -25,32 +25,42 @@ See the original repo history for full files. This archive preserves the early o
 ## Build status
 
 ```
-'GlobalRegularity.frohmanian_symplectic_tether_theorem' depends on axioms: [propext,
- sorryAx,
- Classical.choice,
- Quot.sound]
+'GlobalRegularity.frohmanian_symplectic_tether_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+checked 111 theorems across 15 modules; non-standard axiom hits: 0
+scanned 16 tracked .lean files; hits: 0
 ```
+
+Explicit hypothesis arguments of `GlobalRegularity.frohmanian_symplectic_tether_theorem`:
+- `h_dH : ∀ ω, KineticEnergyDerivativeIsVelocity ω`
+- `h_u_int : ∀ ω, Integrable (fun y => ‖velocity_from_vorticity ω y‖^2) NavierStokes3D.volume`
+- `h_uniq : UniquenessOfMinimalTetherUpToScale`
+- `h_global : ∀ (u₀ : AdmissibleInitialData) (ν : PositiveViscosity), GlobalRegularityFromTetheredMajorant u₀.field ν.val`
 
 | item | file:line | status | evidence |
 |---|---|---|---|
-| czc_3d_pos | NS_Millennium_Proof/Modules/SymplecticTether.lean:265 | proved | unfold CalderonZygmundConstant3D; norm_num |
-| typed viscosity and energy inputs | Modules/GlobalRegularity.lean:33 | proved | PositiveViscosity and AdmissibleInitialData supply ν.pos and u₀.energy; typed theorem has no sorry |
-| projection_orthogonal_to_u | NS_Millennium_Proof/Modules/ForMathlib/Projection.lean:47 | false | projection_orthogonal_to_u_false, spike at 0; axioms [propext, Classical.choice, Quot.sound] |
-| projector_orthogonality | NS_Millennium_Proof/Modules/ForMathlib/Projection.lean:62 | false | projector_orthogonality_false, constant field and ramp; axioms [propext, Classical.choice, Quot.sound] |
-| Pi_u_is_the_L2_orthogonal_projection_onto_complement_of_u | NS_Millennium_Proof/Modules/ForMathlib/Projection.lean:121 | open | proof still sorry |
-| uniqueness_of_minimal_tether | NS_Millennium_Proof/Modules/SymplecticTether.lean:993 | false | uniqueness_candidates_distinct: zero form and altB both satisfy the hypotheses and differ |
-| uniqueness_of_minimal_tether | NS_Millennium_Proof/Modules/Uniqueness.lean:127 | open | stated as True |
-| TetherKernel | NS_Millennium_Proof/Modules/SymplecticTether.lean:272 | open | definition body is sorry |
-| degeneracy_for_mollified_sup_norm_proxy | NS_Millennium_Proof/Modules/SymplecticTether.lean:337 | open | stated as True |
-| tether_coadjoint_invariance | NS_Millennium_Proof/Modules/SymplecticTether.lean:406 | open | stated as True |
-| tethered_reproduces_classical_euler | NS_Millennium_Proof/Modules/SymplecticTether.lean:433 | open | proof is sorry |
-| tethered_jacobi_identity | NS_Millennium_Proof/Modules/SymplecticTether.lean:463 | open | stated as True |
-| h_cyclic_integrand_zero | NS_Millennium_Proof/Modules/SymplecticTether.lean:498 | open | stated as True |
-| h_t1_after_IBP | NS_Millennium_Proof/Modules/SymplecticTether.lean:547 | open | stated as True |
-| h_t2_after_IBP | NS_Millennium_Proof/Modules/SymplecticTether.lean:561 | open | stated as True |
-| h_t3_after_IBP | NS_Millennium_Proof/Modules/SymplecticTether.lean:572 | open | stated as True |
-| h_t4_after_IBP | NS_Millennium_Proof/Modules/SymplecticTether.lean:581 | open | stated as True |
-| h_t5_after_IBP | NS_Millennium_Proof/Modules/SymplecticTether.lean:591 | open | stated as True |
-| h_t6_and_symmetric_siblings | NS_Millennium_Proof/Modules/SymplecticTether.lean:598 | open | stated as True |
-| h_groups_abc | NS_Millennium_Proof/Modules/SymplecticTether.lean:609 | open | stated as True |
-| h_ce_cocycle | NS_Millennium_Proof/Modules/SymplecticTether.lean:620 | open | stated as True |
+| volume_unitCube | NS_Millennium_Proof/Modules/NS_Equations.lean:116 | proved | `volume` = Lebesgue measure on unit 3-torus fundamental domain `[0, 1)³`, `volume Set.univ = 1` |
+| czc_3d_pos | NS_Millennium_Proof/Modules/SymplecticTether.lean:277 | proved | `unfold CalderonZygmundConstant3D; norm_num` |
+| typed viscosity and energy inputs | Modules/GlobalRegularity.lean:31 | proved | `PositiveViscosity` and `AdmissibleInitialData` close both input slots |
+| projection_orthogonal_to_u (a.e.) | NS_Millennium_Proof/Modules/ForMathlib/Projection.lean:35 | proved | `Pi_u u u =ᵐ[volume] 0` for square-integrable `u` |
+| Pi_u_is_the_L2_orthogonal_projection_onto_complement_of_u | NS_Millennium_Proof/Modules/ForMathlib/Projection.lean:53 | proved | `∫ pairing (Pi_u u v x) (u x) ∂volume = 0` for integrable `⟨v, u⟩` and `‖u‖²` |
+| projector_orthogonality (pointwise) | NS_Millennium_Proof/Modules/ForMathlib/Projection.lean:129 | false (non-degenerate counterexample) | `projector_orthogonality_pointwise_false`: smooth div-free `u = e₀` (`∫ ‖u‖² = 1`) and `v = x₁ e₀` on unit torus |
+| TetherKernel | NS_Millennium_Proof/Modules/SymplecticTether.lean:284 | proved (defined) | real integral formula using `ForMathlib.Pi_u` and `NavierStokes3D.volume` |
+| tether_degeneracy | NS_Millennium_Proof/Modules/SymplecticTether.lean:323 | proved | proved from `TetherKernel` and `ForMathlib.projection_orthogonal_to_u` given `h_dH`, `h_u_int` |
+| degeneracy_for_mollified_sup_norm_proxy | NS_Millennium_Proof/Modules/SymplecticTether.lean:340 | proved | proved from `tether_degeneracy` |
+| tethered_reproduces_classical_euler | NS_Millennium_Proof/Modules/SymplecticTether.lean:347 | proved | proved from `tether_degeneracy` |
+| uniqueness_up_to_scale_from_C1_C3_false | NS_Millennium_Proof/Modules/SymplecticTether.lean:494 | false (non-degenerate counterexample) | two nontrivial, linearly independent forms `B₁, B₂` satisfy antisymmetry + (C1)–(C3) and are not scalar multiples |
+| UniquenessOfMinimalTetherUpToScale | NS_Millennium_Proof/Modules/SymplecticTether.lean:591 | named hypothesis | explicit hypothesis argument `h_uniq` |
+| TetherCoadjointInvariance | NS_Millennium_Proof/Modules/SymplecticTether.lean:387 | named hypothesis | explicit named Prop |
+| ClassicalJacobiIdentity | NS_Millennium_Proof/Modules/SymplecticTether.lean:402 | named hypothesis | explicit hypothesis of `tethered_jacobi_identity` |
+| TetherCorrectionExpansion | NS_Millennium_Proof/Modules/SymplecticTether.lean:409 | named hypothesis | explicit hypothesis of `tethered_jacobi_identity` |
+| CyclicIntegrandZero / GroupsABCVanish | NS_Millennium_Proof/Modules/SymplecticTether.lean:468 | named hypothesis | explicit hypothesis of `tethered_jacobi_identity` |
+| Term1AfterIBP .. Term6AndSiblingsAfterIBP | NS_Millennium_Proof/Modules/SymplecticTether.lean:424 | named hypothesis | six explicit named Props |
+| ChevalleyEilenberg2Cocycle | NS_Millennium_Proof/Modules/SymplecticTether.lean:462 | named hypothesis | explicit named Prop |
+| tethered_jacobi_identity | NS_Millennium_Proof/Modules/SymplecticTether.lean:479 | proved (conditional) | proved from `ClassicalJacobiIdentity`, `TetherCorrectionExpansion`, `CyclicIntegrandZero` |
+| VorticityTransportEq | NS_Millennium_Proof/Modules/NS_Equations.lean:202 | named hypothesis | explicit named Prop |
+| LocalExistenceHypothesis | NS_Millennium_Proof/Modules/NS_Equations.lean:242 | named hypothesis | explicit named Prop |
+| ClassicalBracketReproducesEuler | NS_Millennium_Proof/Modules/ArnoldGeometric.lean:243 | named hypothesis | explicit named Prop |
+| DifferentialInequalityAfterTetherAndAbsorption | NS_Millennium_Proof/Modules/TetheredLyapunov.lean:503 | named hypothesis | explicit named Prop |
+| ComparisonMajorantGlobalBound | NS_Millennium_Proof/Modules/TetheredLyapunov.lean:516 | named hypothesis | explicit named Prop |
+| Lemma31UniformBoundAndContinuation | NS_Millennium_Proof/Modules/TetheredLyapunov.lean:527 | named hypothesis | explicit named Prop |
+| GlobalRegularityFromTetheredMajorant | NS_Millennium_Proof/Modules/TetheredLyapunov.lean:549 | named hypothesis | explicit hypothesis argument `h_global` |

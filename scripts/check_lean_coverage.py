@@ -4,7 +4,7 @@ files = sorted(subprocess.check_output(['git', 'ls-files', '*.lean'], text=True)
 built = []
 missing = []
 for f in files:
-    if f in ('lakefile.lean', 'NS_Millennium_Proof.lean'):
+    if f == 'lakefile.lean':
         continue
     mod = f[:-5].replace('/', '.')
     olean = pathlib.Path('.lake/build/lib/lean') / (f[:-5] + '.olean')
@@ -18,7 +18,7 @@ print('tracked lean files: ' + str(len(files)))
 print('build-graph modules with oleans: ' + str(len(built)))
 for m in built:
     print('built: ' + m)
-print('not in lake build graph: lakefile.lean, NS_Millennium_Proof.lean')
+print('not in lake build graph: lakefile.lean')
 if missing:
     print('MISSING OLEANS:')
     print('\n'.join(missing))

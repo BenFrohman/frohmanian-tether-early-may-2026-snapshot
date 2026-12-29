@@ -27,6 +27,23 @@ namespace GlobalRegularity
 
 open SymplecticTether TetheredLyapunov ArnoldGeometric NavierStokes3D
 
+open MeasureTheory
+
+/-- Positive viscosity. -/
+structure PositiveViscosity where
+  val : ℝ
+  pos : 0 < val
+
+/-- Finite kinetic energy of an initial field, with respect to the project's volume. -/
+def FiniteEnergy (u : VelocityField) : Prop := MemLp u 2 NavierStokes3D.volume
+
+/-- Smooth, divergence-free, finite-energy initial data. -/
+structure AdmissibleInitialData where
+  field : VelocityField
+  smooth : ContDiff ℝ ∞ field
+  divfree : ∀ x, ∇ · field x = 0
+  energy : FiniteEnergy field
+
 /-! ## Main Theorem — Frohmanian Symplectic Tether Theorem -/
 
 theorem frohmanian_symplectic_tether_theorem :
@@ -42,12 +59,10 @@ theorem frohmanian_symplectic_tether_theorem :
       ProducesControllableNegativeFeedback B →
       ∀ ω F G, B ω F G = 𝔗_F ω F G) ∧
     -- 3. Global regularity follows as an unconditional corollary (PASS 5 argument)
-    (∀ (u₀ : VelocityField) (ν : ℝ),
-      (∀ x, ∇ · u₀ x = 0) →
-      ContDiff ℝ ∞ u₀ →
+    (∀ (u₀ : AdmissibleInitialData) (ν : PositiveViscosity),
       ∃ (u : ℝ → VelocityField) (p : ℝ → PressureField),
-        NS_PDE u p ν ∧
-        u 0 = u₀ ∧
+        NS_PDE u p ν.val ∧
+        u 0 = u₀.field ∧
         (∀ t ≥ 0, ContDiff ℝ ∞ (u t)) ∧
         (∀ t ≥ 0, ∀ x, ∇ · (u t x) = 0)) := by
   -- The existence of 𝔗_F is given by the explicit TetherKernel construction.
@@ -58,7 +73,7 @@ theorem frohmanian_symplectic_tether_theorem :
   · intro F ω
     exact tethered_reproduces_classical_euler F ω
   · exact uniqueness_of_minimal_tether
-  · intro u₀ ν hdiv hsm
-    exact global_regularity u₀ ν hdiv hsm (by sorry) (by sorry)   -- finite energy + ν>0 are assumptions
+  · intro u₀ ν
+    exact global_regularity u₀.field ν.val u₀.divfree u₀.smooth u₀.energy ν.pos
 
 end GlobalRegularity

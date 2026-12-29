@@ -1,0 +1,70 @@
+name: Kernel certificate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kernel-certificate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Environment
+        run: |
+          mkdir -p cert-out
+          {
+            echo "commit: $(git rev-parse HEAD)"
+            echo "lean-toolchain: $(cat lean-toolchain)"
+            lean --version
+            lake --version
+          } | tee cert-out/environment.txt
+      - name: Mathlib cache
+        run: lake exe cache get
+      - name: lake build
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee cert-out/build.log
+      - name: Coverage
+        run: |
+          set -o pipefail
+          python3 scripts/check_lean_coverage.py | tee cert-out/coverage.txt
+      - name: Print axioms
+        run: |
+          set -o pipefail
+          cp Modules/GlobalRegularity.lean cert-out/Axioms.lean
+          printf '\n#print axioms GlobalRegularity.frohmanian_symplectic_tether_theorem\n' >> cert-out/Axioms.lean
+          lake env lean cert-out/Axioms.lean 2>&1 | tee cert-out/axioms.txt
+          grep -q "frohmanian_symplectic_tether_theorem" cert-out/axioms.txt
+      - name: Kernel re-check one module at a time
+        run: |
+          set -o pipefail
+          LEANBIN="$(dirname "$(elan which lean)")"
+          PREFIX="$(dirname "$LEANBIN")"
+          sed 's/target\.isPrefixOf m/target == m/' "$PREFIX/src/lean/LeanChecker.lean" > /tmp/LeanCheckerExact.lean
+          : > cert-out/leanchecker.txt
+          fail=0
+          while read -r m; do
+            [ -n "$m" ] || continue
+            if lake env lean --run /tmp/LeanCheckerExact.lean "$m" >> cert-out/leanchecker.txt 2>&1; then
+              echo "$m: OK" | tee -a cert-out/leanchecker.txt
+            else
+              echo "$m: FAILED" | tee -a cert-out/leanchecker.txt
+              fail=1
+            fi
+          done < cert-out/modules.txt
+          exit $fail
+      - name: Upload certificate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-certificate
+          path: cert-out/

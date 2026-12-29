@@ -1045,7 +1045,7 @@ public theorem global_regularity
     (u₀ : VelocityField) (ν : ℝ)
     (h_divfree : ∀ x, div u₀ x = 0)
     (h_smooth : ContDiff ℝ ⊤ u₀)  -- classical C^∞ local existence + parabolic regularity on compact subintervals (black-box; see NS_Equations)
-    (h_finite_energy : True)  -- weakened for this old mathlib pin; should be finite energy condition
+    (h_finite_energy : MeasureTheory.MemLp u₀ 2 volume)  -- finite energy condition
     (h_pos_ν : ν > 0) :
   ∃ (u : ℝ → VelocityField) (p : ℝ → PressureField),
     NS_PDE u p ν ∧

@@ -1,5 +1,6 @@
 module
 
+public import Mathlib
 public import Mathlib.MeasureTheory.Measure.MeasureSpace
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
@@ -64,12 +65,12 @@ namespace NavierStokes3D
 @[expose] public def T3 : Type := EuclideanSpace ℝ (Fin 3)
 
 /-- Measurable space instance for T³ (from function space). -/
-@[expose] public noncomputable instance : MeasurableSpace T3 := sorry
+@[expose] public noncomputable instance : MeasurableSpace T3 := inferInstanceAs (MeasurableSpace (EuclideanSpace ℝ (Fin 3)))
 
 /-- Normed space instance for T³. -/
-@[expose] public instance : NormedAddCommGroup T3 := sorry
+@[expose] public noncomputable instance : NormedAddCommGroup T3 := inferInstanceAs (NormedAddCommGroup (EuclideanSpace ℝ (Fin 3)))
 
-@[expose] public instance : NormedSpace ℝ T3 := sorry
+@[expose] public noncomputable instance : NormedSpace ℝ T3 := inferInstanceAs (NormedSpace ℝ (EuclideanSpace ℝ (Fin 3)))
 
 public abbrev VelocityField := T3 → (EuclideanSpace ℝ (Fin 3))
 public abbrev VorticityField := T3 → (EuclideanSpace ℝ (Fin 3))
@@ -85,7 +86,9 @@ noncomputable section
 open MeasureTheory
 
 /-- Lebesgue (Haar) measure on the 3-torus T³. Classical, translation-invariant. -/
-public def volume : Measure T3 := sorry
+@[expose] public noncomputable instance : MeasureSpace T3 := inferInstanceAs (MeasureSpace (EuclideanSpace ℝ (Fin 3)))
+
+@[expose] public noncomputable def volume : Measure T3 := MeasureTheory.volume
 
 /-- Pointwise time derivative for time-dependent fields (polymorphic in the spatial codomain). Classical. -/
 public def time_deriv {α : Type} (f : ℝ → (T3 → α)) (t : ℝ) (x : T3) : α := sorry
@@ -113,7 +116,8 @@ public abbrev Vorticity := VorticityField
 public abbrev vol := volume                  -- for the user's presentation
 
 /-- Divergence operator (declared early to support notations). -/
-public def div (u : VelocityField) (x : T3) : ℝ := sorry
+@[expose] public noncomputable def div (u : VelocityField) (x : T3) : ℝ :=
+  ∑ i : Fin 3, fderiv ℝ (fun y : T3 => (u y).ofLp i) x (EuclideanSpace.single i (1 : ℝ))
 
 /-- Curl operator in 3D (declared early to support notations). -/
 public def curl (u : VelocityField) (x : T3) : (EuclideanSpace ℝ (Fin 3)) := sorry

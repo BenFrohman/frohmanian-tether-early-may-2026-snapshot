@@ -171,10 +171,10 @@ Classical operator whose mapping properties (Calderón–Zygmund estimates) are 
 public def BiotSavart (ω : T3 → (EuclideanSpace ℝ (Fin 3))) : T3 → (EuclideanSpace ℝ (Fin 3)) := sorry
 
 /-- Vector cross product on `T3` vectors. -/
-public def cross (u v : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) := sorry
+public def cross (u v : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 (crossProduct u.ofLp v.ofLp)
 
 /-- Classical inner product / pairing on `T3` vectors. -/
-public def pairing (u v : EuclideanSpace ℝ (Fin 3)) : ℝ := sorry
+@[expose] public noncomputable def pairing (u v : EuclideanSpace ℝ (Fin 3)) : ℝ := inner ℝ u v
 
 /-- User's preferred notation δF/δω for the functional derivative (Section 2.1). -/
 notation "δ" F:arg "/δω" => FunctionalDerivative F

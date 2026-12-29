@@ -814,6 +814,173 @@ While the Jacobi crack is still in progress they will show `sorryAx` — this is
 -- - Optional notation for the custom symbol 𝔉𝕋
 notation "𝔉𝕋" => TetheredBracket
 
+
+noncomputable def altB (_ω : CoadjointOrbit) (F G : Functional) : ℝ := by
+  classical
+  exact
+    if F = KineticEnergyHamiltonian ∨ G = KineticEnergyHamiltonian then 0
+    else if F = G then 0
+    else if WellOrderingRel F G then 1 else -1
+
+theorem uniqueness_of_minimal_tether_false :
+    ¬ (∀ (B : CoadjointOrbit → Functional → Functional → ℝ),
+      (∀ ω F G, B ω F G = -B ω G F) →
+      InvariantUnderCoadjointAction B →
+      DegenerateWRTKineticEnergy B →
+      ProducesControllableNegativeFeedback B →
+      (∀ ω F G, B ω F G = TetherKernel ω F G)) := by
+  classical
+  intro huniq
+  let H := KineticEnergyHamiltonian
+  let Z : CoadjointOrbit → Functional → Functional → ℝ := fun _ _ _ => 0
+  have hZanti : ∀ ω F G, Z ω F G = -Z ω G F := by intros; simp [Z]
+  have hZinv : InvariantUnderCoadjointAction Z := by intro g F G ω; rfl
+  have hZdeg : DegenerateWRTKineticEnergy Z := by intro F ω; rfl
+  have hZfb : ProducesControllableNegativeFeedback Z := by intro F ω; simp [Z]
+  have hAanti : ∀ ω F G, altB ω F G = -altB ω G F := by
+    intro ω F G
+    unfold altB
+    by_cases hF : F = H <;> by_cases hG : G = H <;> by_cases hEq : F = G
+    all_goals simp [H, hF, hG, hEq]
+    · -- remaining
+      by_cases hrel : WellOrderingRel F G
+      · have hnot : ¬ WellOrderingRel G F := by
+          intro hGF
+          exact (asymm hrel hGF)
+        simp [hrel, hnot, Ne.symm hEq]
+      · have hGF : WellOrderingRel G F := by
+          rcases trichotomous_of WellOrderingRel F G with h | h | h
+          · exact (hrel h).elim
+          · exact (hEq h).elim
+          · exact h
+        simp [hrel, hGF, Ne.symm hEq]
+  have hAinv : InvariantUnderCoadjointAction altB := by
+    intro g F G ω
+    rfl
+  have hAdeg : DegenerateWRTKineticEnergy altB := by
+    intro F ω
+    unfold altB
+    simp [H]
+  have hAfb : ProducesControllableNegativeFeedback altB := by
+    intro F ω
+    unfold altB
+    simp
+  have hZ := huniq Z hZanti hZinv hZdeg hZfb
+  have hA := huniq altB hAanti hAinv hAdeg hAfb
+  let ω0 : CoadjointOrbit := ⟨fun _ => 0, trivial⟩
+  let F0 : Functional := fun _ => 0
+  let F1 : Functional := fun _ => 1
+  have hneq : F0 ≠ F1 := by
+    intro h
+    have := congrFun h ω0
+    simp [F0, F1] at this
+  have hF0H : F0 ≠ H ∨ F1 ≠ H := by
+    by_cases h0 : F0 = H
+    · right
+      intro h1
+      exact hneq (h0.trans h1.symm)
+    · exact Or.inl h0
+  -- pick two constants different from H
+  let F2 : Functional := fun _ => 2
+  have distinct : ∃ F G : Functional, F ≠ H ∧ G ≠ H ∧ F ≠ G := by
+    by_cases h0 : F0 = H
+    · refine ⟨F1, F2, ?_, ?_, ?_⟩
+      · intro h1; exact hneq (h0.trans h1.symm)
+      · intro h2
+        have : F0 = F2 := h0.trans h2.symm
+        have := congrFun this ω0
+        simp [F0, F2] at this
+      · intro h12
+        have := congrFun h12 ω0
+        simp [F1, F2] at this
+    · by_cases h1 : F1 = H
+      · refine ⟨F0, F2, h0, ?_, ?_⟩
+        · intro h2
+          have : F1 = F2 := h1.trans h2.symm
+          have := congrFun this ω0
+          simp [F1, F2] at this
+        · intro h02
+          have := congrFun h02 ω0
+          simp [F0, F2] at this
+      · refine ⟨F0, F1, h0, h1, hneq⟩
+  rcases distinct with ⟨F, G, hFH, hGH, hFG⟩
+  have hAlt : altB ω0 F G = 1 ∨ altB ω0 F G = -1 := by
+    unfold altB
+    simp [H, hFH, hGH, hFG]
+    by_cases hrel : WellOrderingRel F G <;> simp [hrel]
+  have hEq : altB ω0 F G = Z ω0 F G := by
+    rw [hA ω0 F G, hZ ω0 F G]
+  have hZ0 : Z ω0 F G = 0 := rfl
+  rcases hAlt with h1 | h1
+  · linarith
+  · linarith
+
+
+theorem uniqueness_candidates_distinct :
+    ∃ B1 B2 : CoadjointOrbit → Functional → Functional → ℝ,
+      (∀ ω F G, B1 ω F G = -B1 ω G F) ∧
+      InvariantUnderCoadjointAction B1 ∧
+      DegenerateWRTKineticEnergy B1 ∧
+      ProducesControllableNegativeFeedback B1 ∧
+      (∀ ω F G, B2 ω F G = -B2 ω G F) ∧
+      InvariantUnderCoadjointAction B2 ∧
+      DegenerateWRTKineticEnergy B2 ∧
+      ProducesControllableNegativeFeedback B2 ∧
+      B1 ≠ B2 := by
+  classical
+  refine ⟨fun _ _ _ => 0, altB, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intros; simp
+  · intro g F G ω; rfl
+  · intro F ω; rfl
+  · intro F ω; simp
+  · intro ω F G
+    unfold altB
+    let H := KineticEnergyHamiltonian
+    by_cases hF : F = H <;> by_cases hG : G = H <;> by_cases hEq : F = G
+    all_goals simp [H, hF, hG, hEq]
+    · by_cases hrel : WellOrderingRel F G
+      · have hnot : ¬ WellOrderingRel G F := fun hGF => asymm hrel hGF
+        simp [hrel, hnot, Ne.symm hEq]
+      · have hGF : WellOrderingRel G F := by
+          rcases trichotomous_of WellOrderingRel F G with h | h | h
+          · exact (hrel h).elim
+          · exact (hEq h).elim
+          · exact h
+        simp [hrel, hGF, Ne.symm hEq]
+  · intro g F G ω; rfl
+  · intro F ω; unfold altB; simp
+  · intro F ω; unfold altB; simp
+  · intro hEqB
+    let H := KineticEnergyHamiltonian
+    let ω0 : CoadjointOrbit := ⟨fun _ => 0, trivial⟩
+    let F0 : Functional := fun _ => 0
+    let F1 : Functional := fun _ => 1
+    let F2 : Functional := fun _ => 2
+    have hneq : F0 ≠ F1 := by
+      intro h; have := congrFun h ω0; simp [F0, F1] at this
+    have distinct : ∃ F G : Functional, F ≠ H ∧ G ≠ H ∧ F ≠ G := by
+      by_cases h0 : F0 = H
+      · refine ⟨F1, F2, ?_, ?_, ?_⟩
+        · intro h1; exact hneq (h0.trans h1.symm)
+        · intro h2; have : F0 = F2 := h0.trans h2.symm; have := congrFun this ω0; simp [F0, F2] at this
+        · intro h12; have := congrFun h12 ω0; simp [F1, F2] at this
+      · by_cases h1 : F1 = H
+        · refine ⟨F0, F2, h0, ?_, ?_⟩
+          · intro h2; have : F1 = F2 := h1.trans h2.symm; have := congrFun this ω0; simp [F1, F2] at this
+          · intro h02; have := congrFun h02 ω0; simp [F0, F2] at this
+        · exact ⟨F0, F1, h0, h1, hneq⟩
+    rcases distinct with ⟨F, G, hFH, hGH, hFG⟩
+    have hval := congrFun (congrFun (congrFun hEqB ω0) F) G
+    have hAlt : altB ω0 F G = 1 ∨ altB ω0 F G = -1 := by
+      unfold altB
+      simp [H, hFH, hGH, hFG]
+      by_cases hrel : WellOrderingRel F G <;> simp [hrel]
+    rcases hAlt with h1 | h1 <;> linarith
+
+#print axioms uniqueness_candidates_distinct
+
+#print axioms uniqueness_of_minimal_tether_false
+
 end FrohmanianTether
 
 

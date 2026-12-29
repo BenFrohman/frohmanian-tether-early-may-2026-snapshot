@@ -93,7 +93,7 @@ theorem frohmanian_tether_theorem :  -- canonical name per Frohmanian_Tether_Nam
     -- h_smooth and h_finite_energy are weakened to True (classical local existence black box);
     -- h_pos_ν is supplied as sorry (the outer schematic statement does not assume ν>0 explicitly).
     obtain ⟨u, p, hpde, h0, hsm', hdiv'⟩ :=
-      global_regularity u₀ ν hdiv hsm (by exact True.intro) (by sorry)
+      global_regularity u₀ ν hdiv hsm (by sorry) (by sorry)
     refine ⟨u, p, hpde, h0, ?_, ?_⟩
     · intro t ht
       trivial

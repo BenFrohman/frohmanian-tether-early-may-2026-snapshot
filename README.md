@@ -1,5 +1,7 @@
 # Frohmanian Symplectic Tether (May 2026 Snapshot) — Conditional Machine-Checked Lean 4 Reduction
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24810517.svg)](https://doi.org/10.5281/zenodo.24810517)
+
 [![Lean Kernel Certificate](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/workflows/kernel-certificate.yml/badge.svg)](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/workflows/kernel-certificate.yml)
 [![Lean Header Check](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/workflows/lean-header.yml/badge.svg)](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/workflows/lean-header.yml)
 [![Citation Check](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/workflows/citation-check.yml/badge.svg)](https://github.com/BenFrohman/frohmanian-tether-early-may-2026-snapshot/actions/workflows/citation-check.yml)
